@@ -59,6 +59,10 @@ node bin/roost.mjs https://codeberg.org/owner/project --min silver   # fail a pr
 
 Tokens are optional. They avoid rate limits. Set `GITHUB_TOKEN` for GitHub and `CODEBERG_TOKEN` for Codeberg or another Forgejo server.
 
+## School servers
+
+A school that runs the software on its own server can have its own badge for that installation. Its server publishes a consent file, `/.well-known/dyson-roost.json`, and Dyson-Roost then checks it from outside at least once a week: HTTPS and headers, DNS, the privacy and legal notices it publishes, nothing loaded from other sites, and whether it runs the latest version. The public sees the level only; the school sees the details through a private link. See [docs/site-check.md](docs/site-check.md).
+
 ## What a project can declare
 
 A `roost.json` file says what cannot be seen from outside:

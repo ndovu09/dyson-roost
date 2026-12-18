@@ -5,6 +5,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { CHECKS, CATEGORIES, TIERS } from '../site/engine.js';
 import { LANGS, UI, CATS, CHECK_TEXT, REFS } from '../site/i18n.js';
 import { tierWord } from '../site/badge.js';
+import { SITE_CHECKS, SITE_CATEGORIES, CONSENT_PATH } from '../site/sitecheck.js';
 
 const TITLE = { en: 'Dyson-Roost criteria', fr: 'Critères de Dyson-Roost', de: 'Kriterien von Dyson-Roost', lb: 'Critèrë vu Dyson-Roost' };
 const HEAD = {
@@ -23,6 +24,15 @@ for (const l of LANGS) {
     const c = CATEGORIES.find(x => x.id === g);
     md += `\n## ${CATS[g][l]}${c ? ` (${AREA[l]} ${c.weight})` : ''}\n\n| ${HEAD[l].join(' | ')} |\n|---|---|---|---|\n`;
     for (const ch of CHECKS.filter(x => x.cat === g)) {
+      const [label, fix] = CHECK_TEXT[ch.id][l];
+      md += `| ${label}${ch.must ? ' ✱' : ''} | ${ch.weight || '–'} | ${REFS[ch.id]} | ${fix.replace(/\|/g, '\\|')} |\n`;
+    }
+  }
+  md += `\n## ${u.schools}\n\n${u.schoolsIntro}\n\n${u.schoolsConsent} (\`${CONSENT_PATH}\`)\n\n${u.schoolsPrivate}\n`;
+  for (const g of ['gate', ...SITE_CATEGORIES.map(c => c.id)]) {
+    const c = SITE_CATEGORIES.find(x => x.id === g);
+    md += `\n### ${CATS[g === 'gate' ? 'sitegate' : g][l]}${c ? ` (${AREA[l]} ${c.weight})` : ''}\n\n| ${HEAD[l].join(' | ')} |\n|---|---|---|---|\n`;
+    for (const ch of SITE_CHECKS.filter(x => x.cat === g)) {
       const [label, fix] = CHECK_TEXT[ch.id][l];
       md += `| ${label}${ch.must ? ' ✱' : ''} | ${ch.weight || '–'} | ${REFS[ch.id]} | ${fix.replace(/\|/g, '\\|')} |\n`;
     }

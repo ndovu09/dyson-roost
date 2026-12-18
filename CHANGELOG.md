@@ -2,6 +2,18 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 # Changelog
 
+## 0.3.0 – 18 December 2026
+
+Criteria version 1.1 (adds the school-server checks; project results are unchanged).
+
+- **Badges for school servers** (`docs/site-check.md`). A school that runs a project on its own server publishes `/.well-known/dyson-roost.json` with its consent, the project, its version and the SHA-256 of a private key. Dyson-Roost then checks that server from outside only, at least once a week: server security, connection and DNS, published privacy and legal notices, nothing loaded from other sites, whether the installed version is current, and the project's own result for the code.
+- **Consent and privacy:** nothing is checked or stored without the file; removing it deletes the server's results at the next check. The public sees the level only; the details and the improvement plan need the school's private link (`/s/<host>#key=…`). Servers are unlisted unless they say `"listed": true`.
+- New pages and API: `/s/<host>`, `/badge/site/<host>.svg`, `/api/sites` (listed servers), `/api/sites/<host>`, `/api/sites/<host>/details` (with the key), `/api/sites/<host>/recheck`.
+- **Request guard:** every request Dyson-Roost makes, for projects and servers, refuses private, local and link-local addresses, also after redirects, and non-standard ports.
+- **Round seals redrawn:** the name runs round the top of the ring and the level round the bottom, so no text crosses a circle in any language.
+- Projects now record their latest release version (used for "kept up to date").
+- 43 tests.
+
 ## 0.2.2 – 18 December 2026
 
 - GitHub workflows: actions pinned to exact commits (checkout v7.0.1, setup-node v7.2.0, scorecard-action v2.6.0, codeql-action upload-sarif v4.39.7). The Scorecard workflow failed because scorecard-action has no plain `v2` tag. The Scorecard starter file in the improvement plan is fixed the same way.

@@ -5,8 +5,8 @@
 // It only reads public data: the forge API, raw files and (optionally) the
 // project's website. Nothing is stored or sent anywhere else.
 
-export const VERSION = '0.2.2';
-export const CRITERIA_VERSION = '1.0';  // bump when checks or weights change
+export const VERSION = '0.3.0';
+export const CRITERIA_VERSION = '1.1';  // bump when checks or weights change
 export const MIN_AGE_DAYS = 90;      // the repository must be at least this old
 export const VALID_DAYS = 35;        // a badge expires this long after its check
 const DAY = 86400000;
@@ -153,7 +153,9 @@ export async function collect(input, opt = {}) {
   }
   try {
     const { json: rel } = await getJSON(f, a.releases, a.h);
-    facts.releases = (rel || []).filter(r => !r.draft).map(r => r.published_at || r.created_at).filter(Boolean);
+    const rels = (rel || []).filter(r => !r.draft && (r.published_at || r.created_at));
+    facts.releases = rels.map(r => r.published_at || r.created_at);
+    facts.releaseTags = rels.filter(r => !r.prerelease && r.tag_name).map(r => ({ tag: r.tag_name, date: r.published_at || r.created_at }));
   } catch { /* releases are optional */ }
 
   // file list
@@ -292,7 +294,7 @@ async function external(f, facts, opt) {
   return ext;
 }
 
-async function netChecks(host, f) {
+export async function netChecks(host, f) {
   if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null;
   const out = {};
   try {
@@ -678,8 +680,8 @@ const VALUE = { pass: 1, partial: 0.5, fail: 0 };
 export const LEVELS = ['working', 'bronze', 'silver', 'gold', 'platinum'];
 
 // Area and overall scores from a list of check results.
-export function scoreResults(results) {
-  const categories = CATEGORIES.map(cat => {
+export function scoreResults(results, cats = CATEGORIES) {
+  const categories = cats.map(cat => {
     const rs = results.filter(r => r.cat === cat.id && r.status in VALUE);
     const total = rs.reduce((a, r) => a + r.weight, 0);
     const got = rs.reduce((a, r) => a + r.weight * VALUE[r.status], 0);
@@ -694,10 +696,10 @@ export function scoreResults(results) {
 }
 
 // The level a set of results earns, and why not higher.
-export function decide(results, sc = scoreResults(results)) {
+export function decide(results, sc = scoreResults(results), cats = CATEGORIES) {
   const gate = results.filter(r => r.cat === 'gate');
   const bad = gate.find(r => r.status !== 'pass');
-  if (bad) return { tier: 'working', reason: bad.id === 'age' ? 'too-new' : 'inactive' };
+  if (bad) return { tier: 'working', reason: { age: 'too-new', active: 'inactive', consent: 'no-consent', reachable: 'unreachable' }[bad.id] || bad.id };
   const mustFailed = results.filter(r => r.must && r.status === 'fail').map(r => r.id);
   if (mustFailed.length) return { tier: 'working', reason: 'must', mustFailed };
   const anyFail = results.some(r => r.status === 'fail');
@@ -728,10 +730,28 @@ export function evaluate(facts) {
     score: sc.score, floor: sc.floor, provisional: sc.provisional,
     website: facts.site ? facts.site.url : '', created: facts.meta.created, commits90: facts.commits.length,
     optOut: facts.decl.optOut === true,
+    latestRelease: latestRelease(facts.releaseTags || []),
     links: externalLinks(facts),
     categories: sc.categories, results,
     ext: { scorecard: ext.scorecard || null, bestPractices: ext.bestPractices || null, observatory: ext.observatory || null, dpg: ext.dpg || null },
   };
+}
+
+// The newest release by version number (not by date), e.g. { tag: 'v1.36.0', date }.
+export function latestRelease(tags) {
+  const ok = tags.filter(t => parseVersion(t.tag));
+  if (!ok.length) return null;
+  return ok.sort((a, b) => compareVersions(b.tag, a.tag))[0];
+}
+export function parseVersion(v) {
+  const m = String(v || '').trim().match(/^v?(\d+)\.(\d+)(?:\.(\d+))?(?:[-+].*)?$/);
+  return m ? [+m[1], +m[2], +(m[3] || 0)] : null;
+}
+export function compareVersions(a, b) {
+  const x = parseVersion(a), y = parseVersion(b);
+  if (!x || !y) return 0;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return 0;
 }
 
 // Where anyone can check the independent results for themselves.
@@ -757,11 +777,12 @@ export function externalLinks(facts) {
 // For a report: the next level, what it needs, and the steps in the order that gets there fastest.
 export function plan(report) {
   const results = report.results.map(r => ({ ...r }));
+  const cats = report.categories.map(c => ({ id: c.id, weight: c.weight }));
   const now = new Date(report.checkedAt);
   const cur = LEVELS.indexOf(report.tier);
   const nextId = LEVELS[Math.min(cur + 1, LEVELS.length - 1)];
   const target = TIERS.find(t => t.id === nextId);
-  const sc = scoreResults(results);
+  const sc = scoreResults(results, cats);
   const out = { current: report.tier, next: cur < LEVELS.length - 1 ? nextId : null, wait: [], steps: [], needs: null };
 
   // Gate: things only time and regular work can fix.
@@ -779,14 +800,14 @@ export function plan(report) {
   const lowAreas = new Set(out.needs ? out.needs.areas.map(a => a.id) : []);
   const cand = results.filter(r => r.cat !== 'gate' && (r.status === 'fail' || r.status === 'partial')).map(r => {
     const sim = results.map(x => (x.id === r.id ? { ...x, status: 'pass' } : x));
-    const s2 = scoreResults(sim);
+    const s2 = scoreResults(sim, cats);
     return { id: r.id, cat: r.cat, status: r.status, must: r.must, gain: s2.score - sc.score, areaGain: (s2.categories.find(c => c.id === r.cat).score || 0) - (sc.categories.find(c => c.id === r.cat).score || 0), low: lowAreas.has(r.cat) };
   });
   cand.sort((a, b) => (b.must - a.must) || (b.low - a.low) || (b.gain - a.gain) || (b.areaGain - a.areaGain));
 
   // Mark the shortest set that reaches the next level (gate permitting).
   let sim = results.map(x => ({ ...x }));
-  const reached = () => LEVELS.indexOf(decide(sim.map(x => (x.cat === 'gate' ? { ...x, status: 'pass' } : x))).tier) > cur;
+  const reached = () => { const g = sim.map(x => (x.cat === 'gate' ? { ...x, status: 'pass' } : x)); return LEVELS.indexOf(decide(g, scoreResults(g, cats)).tier) > cur; };
   let done = !out.next || reached();
   for (const c of cand) {
     c.needed = !done;

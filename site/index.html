@@ -46,7 +46,7 @@ nav.menu a:hover{background:#ffffff1f}
 <header class="top"><div class="wrap">
   <a class="brand" href="#check"><svg id="logoTop" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"></svg><span><b>Dyson-</b>Roost</span></a>
   <nav class="menu" aria-label="Main">
-    <a href="#check" data-t="menuCheck">Check</a><a href="#weekly" data-t="menuWeekly">Projects</a><a href="#how" data-t="menuHow">How it works</a><a href="#criteria" data-t="menuCriteria">Criteria</a>
+    <a href="#check" data-t="menuCheck">Check</a><a href="#weekly" data-t="menuWeekly">Projects</a><a href="#schools" data-t="menuSchools">Schools</a><a href="#how" data-t="menuHow">How it works</a><a href="#criteria" data-t="menuCriteria">Criteria</a>
   </nav>
   <div class="langs" role="group" aria-label="Language" id="langs"></div>
 </div></header>
@@ -132,6 +132,7 @@ ol.levels li.done{color:var(--ink)}
 ol.levels li.now{outline:3px solid var(--beak);outline-offset:1px}
 ol.levels li small{display:block;font-weight:500;font-size:12px}
 @media(max-width:600px){ol.levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}ol.levels li{font-size:12px;padding:8px 2px}ol.levels li small{display:none}}
+#plan:empty{display:none}
 #plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,3vw,24px);margin:0 0 28px}
 #plan h3{font-size:22px}
 .target{font-size:16px;margin:0 0 10px}
@@ -220,6 +221,41 @@ td button.link{background:none;border:0;color:var(--wood);text-decoration:underl
 .rung .t{height:34px;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-weight:800;font-variant-numeric:tabular-nums}
 #how pre{background:#00000033;border-radius:10px;padding:12px;color:var(--cream)}
 </style>
+<style>
+#schools{background:var(--card);border-block:1px solid var(--line)}
+.sch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px}
+@media(max-width:820px){.sch{grid-template-columns:minmax(0,1fr)}}
+#siteForm{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+#siteForm input{flex:1 1 240px;min-height:48px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#siteForm button{min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--wood);color:var(--cream);font-weight:800;cursor:pointer}
+#siteMsg:empty{display:none}
+#siteMsg{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
+</style>
+<section id="schools"><div class="wrap">
+  <h2 data-t="schools">School servers</h2>
+  <div class="sch">
+    <div>
+      <p data-t="schoolsIntro"></p>
+      <p data-t="schoolsConsent"></p>
+      <p data-t="schoolsPrivate"></p>
+      <form id="siteForm" novalidate>
+        <label for="siteHost" style="position:absolute;left:-9999px">Server</label>
+        <input id="siteHost" name="siteHost" inputmode="url" autocomplete="off" spellcheck="false" placeholder="school.example.lu" data-tp="sitePlaceholder">
+        <button type="submit" data-t="siteAdd">Check this server</button>
+      </form>
+      <p id="siteMsg" role="status" aria-live="polite"></p>
+      <h3 data-t="siteList" style="margin-top:22px">Listed servers</h3>
+      <p class="note" data-t="siteListNote"></p>
+      <div id="siteReg"></div>
+    </div>
+    <div>
+      <h3 data-t="consentFile">The consent file</h3>
+      <div id="consentTpl"></div>
+      <p class="note" data-t="consentHow"></p>
+    </div>
+  </div>
+</div></section>
+
 <section id="how"><div class="wrap">
   <h2 data-t="how">How the badge is awarded</h2>
   <div class="how">

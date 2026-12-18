@@ -14,7 +14,8 @@ const quiet = mockForge({ now: clock.toISOString(), repo: 'quiet', files: { ...G
 const fetch = (url, init) => (String(url).includes('/quiet') ? quiet : garden)(url, init);
 const ADMIN = 'a'.repeat(32);
 let dir, roost, base;
-const make = () => createRoost({ dataDir: dir, fetch, net: mockNet(), now: () => clock, tickMs: 0, adminToken: ADMIN, publicUrl: 'https://roost.example.lu' });
+const lookup = async host => [{ address: host.endsWith('.internal-test') ? '10.0.0.5' : '93.184.215.14', family: 4 }];
+const make = () => createRoost({ dataDir: dir, fetch, lookup, net: mockNet(), now: () => clock, tickMs: 0, adminToken: ADMIN, publicUrl: 'https://roost.example.lu' });
 const api = (path, init = {}) => globalThis.fetch(base + path, init);
 const add = url => api('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
 

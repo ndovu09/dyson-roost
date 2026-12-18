@@ -9,7 +9,7 @@
 export const FOR_CHECK = {
   secPolicy: 'security', craVuln: 'security', craSupport: 'security',
   privacy: 'privacy', controller: 'privacy', basis: 'privacy', retention: 'privacy', rights: 'privacy', authority: 'privacy', transfers: 'privacy', cnpd: 'privacy', dataExport: 'privacy',
-  legalNotice: 'legal', a11y: 'a11y', contributing: 'contributing', conduct: 'conduct', harmPolicy: 'conduct', ownership: 'governance',
+  legalNotice: 'legal', sitePrivacy: 'privacy', siteLegal: 'legal', a11y: 'a11y', contributing: 'contributing', conduct: 'conduct', harmPolicy: 'conduct', ownership: 'governance',
   changelog: 'changelog', gitignore: 'gitignore', depUpdates: 'renovate',
   https: 'headers', hsts: 'headers', csp: 'headers', nosniff: 'headers', referrer: 'headers', framing: 'headers', cookies: 'headers', observatory: 'headers',
   secTxt: 'securitytxt', repoSecTxt: 'securitytxt', scanning: 'scanning', secretScan: 'secrets', sbom: 'sbom',

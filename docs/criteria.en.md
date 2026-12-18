@@ -145,6 +145,66 @@ A project can add a roost.json file to say what cannot be seen from outside, for
 | Policies against harmful content and harassment | 1 | DPG Standard indicators 9B, 9C | Keep a code of conduct and add terms or a moderation policy that say how abuse is reported and handled. |
 | Names the Sustainable Development Goals it supports | 1 | DPG Standard indicator 1 | Say which SDGs the project serves, in the README or as "sdgs": [4] in roost.json. |
 
+## School servers
+
+A school that runs the software on its own server can have its own badge. Dyson-Roost then checks that server from outside only: HTTPS, security headers, DNS, the privacy and legal notices it publishes, nothing loaded from other sites, and whether it runs the latest version. The software’s own result counts too.
+
+Nothing happens without the school’s consent: the server must publish the file below. If the file is removed, the server leaves Dyson-Roost at its next check, with its results and history. (`/.well-known/dyson-roost.json`)
+
+Anyone can see a server’s level. The details and the improvement plan are shown only to whoever has the school’s private link.
+
+### Gate: consent and reachability
+
+| Check | Weight | Source | How to fix |
+|---|---|---|---|
+| The school has published its consent ✱ | – | Dyson-Roost site check (consent) | Publish /.well-known/dyson-roost.json with "consent": true on the server. |
+| The server answers over HTTPS ✱ | – | Dyson-Roost site check | Make sure the home page loads over https:// with a valid certificate. |
+
+### Server security (area weight 1.5)
+
+| Check | Weight | Source | How to fix |
+|---|---|---|---|
+| HTTP redirects to HTTPS ✱ | 2 | GDPR Art. 32 · ANSSI/BSI TLS guidance | Redirect every http:// request to https:// (Caddy does this by default). |
+| HSTS for at least 6 months | 2 | RFC 6797 | Send Strict-Transport-Security: max-age=31536000; includeSubDomains. |
+| Content Security Policy without unsafe scripts | 2 | W3C CSP Level 3 · OWASP Secure Headers | Send a Content-Security-Policy; avoid ’unsafe-inline’ and ’unsafe-eval’ in script-src. |
+| X-Content-Type-Options: nosniff | 1 | OWASP Secure Headers | Add the header X-Content-Type-Options: nosniff. |
+| Strict Referrer-Policy | 1 | GDPR Art. 5(1)(c) · W3C Referrer Policy | Send Referrer-Policy: no-referrer or strict-origin-when-cross-origin. |
+| Protected against framing | 1 | OWASP Clickjacking | Use CSP frame-ancestors ’none’ (or X-Frame-Options: DENY). |
+| Cookies are Secure and HttpOnly (or none) | 1 | GDPR Art. 32 · OWASP | Mark every cookie Secure and HttpOnly, or set none. |
+| Valid /.well-known/security.txt | 1 | RFC 9116 | Publish security.txt with Contact and an Expires date in the future (RFC 9116). |
+| MDN HTTP Observatory grade A or better | 2 | observatory-api.mdn.mozilla.net (Mozilla) | Open the Observatory report and add the missing headers it lists. |
+
+### Connection and DNS (area weight 1)
+
+| Check | Weight | Source | How to fix |
+|---|---|---|---|
+| TLS 1.3 and a certificate valid for 2 more weeks | 1 | RFC 8446 · internet.nl “HTTPS” | Turn on TLS 1.3 (Caddy and current nginx do by default) and renew certificates automatically. |
+| Website reachable over IPv6 | 1 | internet.nl “Modern address (IPv6)” | Add an AAAA record for the website (ask your host for its IPv6 address). |
+| Domain signed with DNSSEC | 1 | RFC 4033 · internet.nl “DNSSEC” | Turn on DNSSEC at your registrar or DNS host. |
+| CAA record limits who may issue certificates | 1 | RFC 8659 · internet.nl | Add a CAA record, for example 0 issue "letsencrypt.org". |
+
+### Privacy and legal notices (area weight 1.5)
+
+| Check | Weight | Source | How to fix |
+|---|---|---|---|
+| Privacy notice published on the server ✱ | 3 | GDPR Art. 12–14 · Loi du 1er août 2018 | Publish the school’s privacy notice as a page on this server and give its address as privacyUrl. It should name the controller, the legal basis, retention, people’s rights and the CNPD. |
+| Legal notice published on the server ✱ | 2 | Loi du 14 août 2000 (LU) · LCEN art. 1-1 (FR) | Publish a legal notice page (who runs the server, postal address, e-mail or phone, host) and give its address as legalUrl. |
+| No third-party loads (fonts, CDNs) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Host fonts and libraries yourself; every outside request shares the visitor’s IP address. |
+| No trackers or advertising scripts | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Remove analytics and ad scripts, or load them only after consent. |
+| Pages declare their language (WCAG 3.1.1) | 1 | WCAG 2.2 SC 3.1.1 | Set <html lang="…"> on every page. |
+
+### Kept up to date (area weight 1)
+
+| Check | Weight | Source | How to fix |
+|---|---|---|---|
+| Runs the latest version | 3 | CRA Annex I Part II(2) · NIS2 Art. 21 | Install the latest release. A release out for less than 30 days counts as partly done; after that, an old version counts as missing. |
+
+### The software’s own result (area weight 1)
+
+| Check | Weight | Source | How to fix |
+|---|---|---|---|
+| The software itself scores 90 or more on Dyson-Roost | 3 | Dyson-Roost project check | This is the project’s own result. It improves when the software’s maintainers follow its improvement plan. |
+
 ## Limits
 
 Dyson-Roost reads files, settings and headers. It cannot see whether a project really follows its own policies, so a badge is a sign of good practice, not a legal opinion or a certification.

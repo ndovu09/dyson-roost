@@ -145,6 +145,66 @@ E Projet kann eng Datei roost.json derbäisetzen, fir unzeginn, wat een net vu b
 | Reegele géint schiedlech Inhalter a Belästegung | 1 | DPG Standard indicators 9B, 9C | Behaalt e Verhalenskodex a setzt Konditiounen oder Moderatiounsreegelen derbäi, déi soen, wéi een Mëssbrauch mellt a behandelt. |
 | Nennt d’Nohaltegkeetsziler, déi en ënnerstëtzt | 1 | DPG Standard indicator 1 | Sot, wéi eng SDGen de Projet ënnerstëtzt, am README oder als "sdgs": [4] an der roost.json. |
 
+## Server vu Schoulen
+
+Eng Schoul, déi d’Software op hirem eegene Server bedreift, kann en eegene Badge kréien. Dyson-Roost iwwerpréift dee Server dann just vu bausse: HTTPS, Sécherheets-Headeren, DNS, déi publizéiert Dateschutz- an Impressumsangaben, näischt vun anere Säite gelueden, an ob déi neist Versioun leeft. D’eegent Resultat vun der Software zielt och.
+
+Ouni d’Zoustëmmung vun der Schoul geschitt näischt: De Server muss d’Datei hei ënnen publizéieren. Gëtt d’Datei ewechgeholl, verléisst de Server Dyson-Roost bei der nächster Iwwerpréiwung, mat senge Resultater a sengem Verlaf. (`/.well-known/dyson-roost.json`)
+
+Jiddereen kann d’Stuf vun engem Server gesinn. D’Detailer an de Verbesserungsplang gesäit just deen, deen de private Link vun der Schoul huet.
+
+### Schwell: Zoustëmmung an Erreechbarkeet
+
+| Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
+|---|---|---|---|
+| D’Schoul huet hir Zoustëmmung publizéiert ✱ | – | Dyson-Roost site check (consent) | Publizéiert /.well-known/dyson-roost.json mat "consent": true um Server. |
+| De Server äntwert iwwer HTTPS ✱ | – | Dyson-Roost site check | Suergt dofir, datt d’Startsäit iwwer https:// mat engem gëltegen Zertifikat lued. |
+
+### Sécherheet vum Server (Gewiicht vum Beräich 1.5)
+
+| Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
+|---|---|---|---|
+| HTTP leet op HTTPS ëm ✱ | 2 | GDPR Art. 32 · ANSSI/BSI TLS guidance | Leet all http://-Ufro op https:// ëm (Caddy mécht dat standardméisseg). |
+| HSTS fir op d’mannst 6 Méint | 2 | RFC 6797 | Schéckt Strict-Transport-Security: max-age=31536000; includeSubDomains. |
+| Content Security Policy ouni onsécher Skripter | 2 | W3C CSP Level 3 · OWASP Secure Headers | Schéckt eng Content-Security-Policy; vermeit ’unsafe-inline’ an ’unsafe-eval’ am script-src. |
+| X-Content-Type-Options: nosniff | 1 | OWASP Secure Headers | Setzt den Header X-Content-Type-Options: nosniff derbäi. |
+| Strikt Referrer-Policy | 1 | GDPR Art. 5(1)(c) · W3C Referrer Policy | Schéckt Referrer-Policy: no-referrer oder strict-origin-when-cross-origin. |
+| Géint d’Abannen a Frames geschützt | 1 | OWASP Clickjacking | Benotzt CSP frame-ancestors ’none’ (oder X-Frame-Options: DENY). |
+| Cookië si Secure an HttpOnly (oder keng) | 1 | GDPR Art. 32 · OWASP | Markéiert all Cookie als Secure an HttpOnly, oder setzt keng. |
+| Gülteg /.well-known/security.txt | 1 | RFC 9116 | Publizéiert security.txt mat Contact an engem zukünftegen Expires-Datum (RFC 9116). |
+| MDN-HTTP-Observatory-Nott A oder besser | 2 | observatory-api.mdn.mozilla.net (Mozilla) | Maacht de Observatory-Bericht op a setzt d’Headeren derbäi, déi en opzielt. |
+
+### Verbindung an DNS (Gewiicht vum Beräich 1)
+
+| Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
+|---|---|---|---|
+| TLS 1.3 an en Zertifikat, dat nach 2 Wochen gëlteg ass | 1 | RFC 8446 · internet.nl “HTTPS” | Aktivéiert TLS 1.3 (Caddy an aktuellt nginx maachen dat standardméisseg) an erneiert Zertifikater automatesch. |
+| Websäit iwwer IPv6 erreechbar | 1 | internet.nl “Modern address (IPv6)” | Setzt en AAAA-Entrée fir d’Websäit derbäi (frot Ären Hoster no der IPv6-Adress). |
+| Domain mat DNSSEC signéiert | 1 | RFC 4033 · internet.nl “DNSSEC” | Aktivéiert DNSSEC bei Ärem Registrar oder DNS-Hoster. |
+| En CAA-Entrée limitéiert, wien Zertifikater dierf ausstellen | 1 | RFC 8659 · internet.nl | Setzt en CAA-Entrée derbäi, zum Beispill 0 issue "letsencrypt.org". |
+
+### Dateschutz an Impressum (Gewiicht vum Beräich 1.5)
+
+| Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
+|---|---|---|---|
+| Dateschutzerklärung um Server publizéiert ✱ | 3 | GDPR Art. 12–14 · Loi du 1er août 2018 | Publizéiert d’Dateschutzerklärung vun der Schoul als Säit op dësem Server a gitt hir Adress als privacyUrl un. Si soll de Verantwortlechen, d’Rechtsgrondlag, d’Späicherdauer, d’Rechter an d’CNPD nennen. |
+| Impressum um Server publizéiert ✱ | 2 | Loi du 14 août 2000 (LU) · LCEN art. 1-1 (FR) | Publizéiert eng Impressumssäit (wien de Server bedreift, Postadress, E-Mail oder Telefon, Hoster) a gitt hir Adress als legalUrl un. |
+| Keng Inhalter vun Drëtten (Schrëften, CDNen) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Host Schrëften a Bibliothéike selwer; all extern Ufro gëtt d’IP-Adress weider. |
+| Keng Tracker oder Reklammeskripter | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Läscht Analyse- a Reklammeskripter, oder lued se eréischt no der Zoustëmmung. |
+| Säite ginn hir Sprooch un (WCAG 3.1.1) | 1 | WCAG 2.2 SC 3.1.1 | Setzt <html lang="…"> op all Säit. |
+
+### Aktuell gehalen (Gewiicht vum Beräich 1)
+
+| Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
+|---|---|---|---|
+| Leeft mat der neister Versioun | 3 | CRA Annex I Part II(2) · NIS2 Art. 21 | Installéiert déi neist Versioun. Eng Versioun, déi manner wéi 30 Deeg al ass, zielt deelweis; duerno zielt eng al Versioun als feelend. |
+
+### D’Resultat vun der Software (Gewiicht vum Beräich 1)
+
+| Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
+|---|---|---|---|
+| D’Software selwer kritt 90 oder méi op Dyson-Roost | 3 | Dyson-Roost project check | Dat ass d’Resultat vum Projet. Et klëmmt, wann d’Maintainer vun der Software hire Verbesserungsplang ëmsetzen. |
+
 ## Grenzen
 
 Dyson-Roost liest Dateien, Astellungen an Headeren. Et gesäit net, ob e Projet seng eege Reegele wierklech anhält: E Badge ass en Zeeche fir gutt Praxis, keng juristesch Meenung a keng Zertifikatioun.

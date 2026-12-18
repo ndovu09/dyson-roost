@@ -33,6 +33,10 @@ You can complain to the CNIL (Commission nationale de l'informatique et des libe
 
 The server is hosted by Scaleway in Paris, France. Dyson-Roost transfers no personal data outside the EU or EEA; the services it asks about a project receive repository addresses only.
 
+## School servers
+
+When a school's server publishes the Dyson-Roost consent file, Dyson-Roost keeps the server's address, the software and version it runs, the check results and their history. It reads only public pages of that server. The public sees the level only; the details are shown to whoever has the school's private key, which Dyson-Roost never stores. When the consent file is removed, Dyson-Roost deletes these data at its next check. The contact address in the consent file, if any, is shown only to the key holder.
+
 ## Weekly reports
 
 Reports describe public repositories, not people. They contain the repository address, dates and check results. They do not contain commit authors' names or e-mail addresses. A project can leave the list at any time with `"optOut": true` in its `roost.json`, or by asking the maintainer.

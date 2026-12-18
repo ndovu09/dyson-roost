@@ -1,7 +1,7 @@
 {
   "tool": "dyson-roost",
-  "version": "0.2.0",
-  "criteria": "1.0",
+  "version": "0.3.0",
+  "criteria": "1.1",
   "repo": "codeberg.org/example/garden-diary",
   "url": "https://codeberg.org/example/garden-diary",
   "platform": "forgejo",
@@ -17,6 +17,10 @@
   "created": "2025-06-06T09:00:00.000Z",
   "commits90": 24,
   "optOut": false,
+  "latestRelease": {
+    "tag": "v1.4.0",
+    "date": "2026-11-28T09:00:00.000Z"
+  },
   "links": [
     {
       "id": "bestPractices",

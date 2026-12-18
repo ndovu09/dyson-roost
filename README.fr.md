@@ -43,6 +43,10 @@ Les jetons sont facultatifs : `GITHUB_TOKEN` pour GitHub, `CODEBERG_TOKEN` pour 
 
 Lancez le service sur un serveur (Caddy, systemd ou Docker) : voir [docs/hosting.md](docs/hosting.md). Pour participer et proposer des critères : [GOVERNANCE.md](GOVERNANCE.md) et [docs/community.md](docs/community.md).
 
+## Serveurs des écoles
+
+Une école qui fait tourner le logiciel sur son propre serveur peut avoir un badge pour cette installation. Le serveur publie un fichier de consentement, `/.well-known/dyson-roost.json` ; Dyson-Roost le vérifie alors de l’extérieur au moins une fois par semaine. Le public ne voit que le niveau ; l’école voit le détail grâce à un lien privé. Voir [docs/site-check.md](docs/site-check.md).
+
 ## Limites
 
 Dyson-Roost lit des fichiers, des réglages et des en-têtes. Un badge est un signe de bonnes pratiques, pas un avis juridique ni une certification.

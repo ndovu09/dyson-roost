@@ -12,6 +12,10 @@ Dyson-Roost is one small Node.js program with no dependencies. It serves the web
 - **Live badges.** `/badge/<host>/<owner>/<repo>.svg` (add `?style=seal` and `?lang=fr|de|lb`) is drawn from the latest result each time it is asked for. It moves up or down as soon as a check changes the level, and shows "expired" 35 days after the last successful check. Browsers and GitHub's image proxy may keep it for up to 5 minutes.
 - **Verification.** Every badge links to `/r/<host>/<owner>/<repo>`, which always shows the latest result, its verification code (the first 16 characters of the SHA-256 of the report), the history and links to the independent tests so anyone can check them.
 
+## School servers
+
+The same service checks school servers that publish the consent file described in [site-check.md](site-check.md). They are stored in `sites.json`, `site-reports/` and `site-history/` in the data folder, rechecked at least once a week, and deleted when their consent file disappears. Remove one at once with `DELETE /api/sites/<host>` and the admin token.
+
 ## Independent tests it reads
 
 | Service | What | Needs |

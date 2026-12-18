@@ -101,7 +101,7 @@ export function mockForge(o = {}) {
   const meta = kind === 'github'
     ? { created_at: created, pushed_at: now.toISOString(), default_branch: 'main', archived: false, description: 'A shared school garden diary for classes and families', homepage: 'https://garden.example.org', topics: ['education'], license: { spdx_id: 'EUPL-1.2' }, html_url: `https://github.com/${owner}/${repo}` }
     : { created_at: created, updated_at: now.toISOString(), default_branch: 'main', archived: false, description: 'A shared school garden diary for classes and families', website: 'https://garden.example.org', topics: ['education'], html_url: `https://${host}/${owner}/${repo}` };
-  const releases = [{ published_at: new Date(now - 20 * DAY).toISOString() }];
+  const releases = (o.releases || [{ tag: 'v1.4.0', days: 20 }, { tag: 'v1.3.2', days: 60 }]).map(r => ({ tag_name: r.tag, published_at: new Date(now - r.days * DAY).toISOString() }));
   const site = o.site === undefined ? GOOD_SITE : o.site;
 
   const ext = o.ext || {};
@@ -142,5 +142,28 @@ export function mockForge(o = {}) {
       return path in files ? res(200, files[path]) : res(404, '');
     }
     return res(404, {});
+  };
+}
+
+// A school's server running the garden-diary software. o: { host, consent, version, listed, keyHash, headers, privacy, legal, down }
+export function mockSchool(o = {}) {
+  const host = o.host || 'ecole.schoul.lu';
+  const consent = o.consent === undefined ? {
+    consent: true, project: 'https://codeberg.org/example/garden-diary', version: o.version || '1.4.0', listed: !!o.listed,
+    privacyUrl: '/privacy', legalUrl: '/legal', detailsKeySha256: o.keyHash || '', contact: 'mailto:it@schoul.lu',
+  } : o.consent;
+  const headers = o.headers || GOOD_SITE.headers;
+  const privacy = o.privacy ?? '<h1>Privacy</h1><p>Controller: École Schoul. Legal basis: public task (Article 6). Retention: 2 years. Right of access and erasure. Complaints to the CNPD.</p>';
+  const legal = o.legal ?? '<h1>Legal notice</h1><p>École Schoul, 1 rue de l\'École, L-1234 Luxembourg. it@schoul.lu. Hosting: Scaleway, Paris.</p>';
+  return async function fetch(url) {
+    const u = new URL(url);
+    if (u.hostname !== host) return null;
+    if (o.down) throw new TypeError('fetch failed');
+    if (u.protocol === 'http:') return res(301, '', { location: `https://${host}/` });
+    if (u.pathname === '/.well-known/dyson-roost.json') return consent === null ? res(404, 'not found') : res(200, JSON.stringify(consent));
+    if (u.pathname === '/.well-known/security.txt') return res(200, 'Contact: mailto:it@schoul.lu\nExpires: 2027-12-31T00:00:00Z\n');
+    if (u.pathname === '/privacy') return privacy === '' ? res(404, '') : res(200, privacy);
+    if (u.pathname === '/legal') return legal === '' ? res(404, '') : res(200, legal);
+    return res(200, '<!doctype html><html lang="fr"><script src="/app.js"></script>', headers);
   };
 }

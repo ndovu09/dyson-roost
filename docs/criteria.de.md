@@ -145,6 +145,66 @@ Ein Projekt kann eine Datei roost.json anlegen, um anzugeben, was von außen nic
 | Regeln gegen schädliche Inhalte und Belästigung | 1 | DPG Standard indicators 9B, 9C | Behalten Sie einen Verhaltenskodex und ergänzen Sie Nutzungsbedingungen oder Moderationsregeln zum Melden und Bearbeiten von Missbrauch. |
 | Nennt die unterstützten Nachhaltigkeitsziele | 1 | DPG Standard indicator 1 | Geben Sie die SDGs an, im README oder als "sdgs": [4] in roost.json. |
 
+## Server von Schulen
+
+Eine Schule, die die Software auf ihrem eigenen Server betreibt, kann ein eigenes Abzeichen bekommen. Dyson-Roost prüft diesen Server dann nur von außen: HTTPS, Sicherheits-Header, DNS, die veröffentlichten Datenschutz- und Impressumsangaben, keine Inhalte von anderen Seiten und ob die neueste Version läuft. Das eigene Ergebnis der Software zählt ebenfalls.
+
+Ohne Einwilligung der Schule geschieht nichts: Der Server muss die Datei unten veröffentlichen. Wird die Datei entfernt, verlässt der Server Dyson-Roost bei der nächsten Prüfung, mit seinen Ergebnissen und seinem Verlauf. (`/.well-known/dyson-roost.json`)
+
+Jeder kann die Stufe eines Servers sehen. Die Einzelheiten und den Verbesserungsplan sieht nur, wer den privaten Link der Schule hat.
+
+### Schwelle: Einwilligung und Erreichbarkeit
+
+| Prüfung | Gewicht | Quelle | So beheben |
+|---|---|---|---|
+| Die Schule hat ihre Einwilligung veröffentlicht ✱ | – | Dyson-Roost site check (consent) | Veröffentlichen Sie /.well-known/dyson-roost.json mit "consent": true auf dem Server. |
+| Der Server antwortet über HTTPS ✱ | – | Dyson-Roost site check | Sorgen Sie dafür, dass die Startseite über https:// mit gültigem Zertifikat lädt. |
+
+### Server-Sicherheit (Bereichsgewicht 1.5)
+
+| Prüfung | Gewicht | Quelle | So beheben |
+|---|---|---|---|
+| HTTP leitet auf HTTPS um ✱ | 2 | GDPR Art. 32 · ANSSI/BSI TLS guidance | Leiten Sie jede http://-Anfrage auf https:// um (Caddy macht das standardmäßig). |
+| HSTS für mindestens 6 Monate | 2 | RFC 6797 | Senden Sie Strict-Transport-Security: max-age=31536000; includeSubDomains. |
+| Content Security Policy ohne unsichere Skripte | 2 | W3C CSP Level 3 · OWASP Secure Headers | Senden Sie eine Content-Security-Policy; vermeiden Sie ’unsafe-inline’ und ’unsafe-eval’ in script-src. |
+| X-Content-Type-Options: nosniff | 1 | OWASP Secure Headers | Ergänzen Sie den Header X-Content-Type-Options: nosniff. |
+| Strenge Referrer-Policy | 1 | GDPR Art. 5(1)(c) · W3C Referrer Policy | Senden Sie Referrer-Policy: no-referrer oder strict-origin-when-cross-origin. |
+| Gegen Einbettung in Frames geschützt | 1 | OWASP Clickjacking | Nutzen Sie CSP frame-ancestors ’none’ (oder X-Frame-Options: DENY). |
+| Cookies sind Secure und HttpOnly (oder keine) | 1 | GDPR Art. 32 · OWASP | Setzen Sie bei jedem Cookie Secure und HttpOnly oder gar keine Cookies. |
+| Gültige /.well-known/security.txt | 1 | RFC 9116 | Veröffentlichen Sie security.txt mit Contact und einem künftigen Expires-Datum (RFC 9116). |
+| MDN-HTTP-Observatory-Note A oder besser | 2 | observatory-api.mdn.mozilla.net (Mozilla) | Öffnen Sie den Observatory-Bericht und ergänzen Sie die dort genannten Header. |
+
+### Verbindung und DNS (Bereichsgewicht 1)
+
+| Prüfung | Gewicht | Quelle | So beheben |
+|---|---|---|---|
+| TLS 1.3 und ein noch 2 Wochen gültiges Zertifikat | 1 | RFC 8446 · internet.nl “HTTPS” | Aktivieren Sie TLS 1.3 (Caddy und aktuelles nginx tun das standardmäßig) und erneuern Sie Zertifikate automatisch. |
+| Website über IPv6 erreichbar | 1 | internet.nl “Modern address (IPv6)” | Legen Sie einen AAAA-Eintrag für die Website an (IPv6-Adresse beim Hoster erfragen). |
+| Domain mit DNSSEC signiert | 1 | RFC 4033 · internet.nl “DNSSEC” | Aktivieren Sie DNSSEC bei Ihrem Registrar oder DNS-Anbieter. |
+| CAA-Eintrag begrenzt, wer Zertifikate ausstellen darf | 1 | RFC 8659 · internet.nl | Legen Sie einen CAA-Eintrag an, zum Beispiel 0 issue "letsencrypt.org". |
+
+### Datenschutz und Impressum (Bereichsgewicht 1.5)
+
+| Prüfung | Gewicht | Quelle | So beheben |
+|---|---|---|---|
+| Datenschutzerklärung auf dem Server veröffentlicht ✱ | 3 | GDPR Art. 12–14 · Loi du 1er août 2018 | Veröffentlichen Sie die Datenschutzerklärung der Schule als Seite auf diesem Server und tragen Sie die Adresse als privacyUrl ein. Sie sollte Verantwortlichen, Rechtsgrundlage, Speicherdauer, Rechte und die CNPD nennen. |
+| Impressum auf dem Server veröffentlicht ✱ | 2 | Loi du 14 août 2000 (LU) · LCEN art. 1-1 (FR) | Veröffentlichen Sie eine Impressumsseite (Betreiber, Postanschrift, E-Mail oder Telefon, Hoster) und tragen Sie die Adresse als legalUrl ein. |
+| Keine Inhalte von Dritten (Schriften, CDNs) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Hosten Sie Schriften und Bibliotheken selbst; jede externe Anfrage gibt die IP-Adresse weiter. |
+| Keine Tracker oder Werbeskripte | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Entfernen Sie Analyse- und Werbeskripte oder laden Sie sie erst nach Einwilligung. |
+| Seiten geben ihre Sprache an (WCAG 3.1.1) | 1 | WCAG 2.2 SC 3.1.1 | Setzen Sie <html lang="…"> auf jeder Seite. |
+
+### Aktuell gehalten (Bereichsgewicht 1)
+
+| Prüfung | Gewicht | Quelle | So beheben |
+|---|---|---|---|
+| Läuft mit der neuesten Version | 3 | CRA Annex I Part II(2) · NIS2 Art. 21 | Installieren Sie das neueste Release. Ein Release, das weniger als 30 Tage alt ist, zählt teilweise; danach zählt eine alte Version als fehlend. |
+
+### Das Ergebnis der Software (Bereichsgewicht 1)
+
+| Prüfung | Gewicht | Quelle | So beheben |
+|---|---|---|---|
+| Die Software selbst erreicht 90 oder mehr bei Dyson-Roost | 3 | Dyson-Roost project check | Das ist das Ergebnis des Projekts. Es steigt, wenn die Maintainer der Software deren Verbesserungsplan umsetzen. |
+
 ## Grenzen
 
 Dyson-Roost liest Dateien, Einstellungen und Header. Es kann nicht sehen, ob ein Projekt seine eigenen Regeln wirklich einhält: Ein Abzeichen ist ein Zeichen guter Praxis, keine Rechtsauskunft und keine Zertifizierung.

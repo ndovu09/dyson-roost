@@ -4,6 +4,7 @@ import { parseRepo, repoKey, isExpired, plan, CHECKS, CATEGORIES, TIERS, LEVELS,
 import { badgeSVG, sealSVG, logoPaths, tierWord } from './badge.js';
 import { LANGS, UI, CATS, CHECK_TEXT, REFS } from './i18n.js';
 import { templateFor } from './templates.js';
+import { SITE_CHECKS, SITE_CATEGORIES, parseHost, CONSENT_PATH } from './sitecheck.js';
 
 {
   const $ = id => document.getElementById(id);
@@ -36,7 +37,7 @@ import { templateFor } from './templates.js';
     for (const el of document.querySelectorAll('[data-tp]')) el.placeholder = t()[el.dataset.tp];
     $('langs').innerHTML = LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lang}" lang="${l}">${l.toUpperCase()}</button>`).join('');
     $('langs').setAttribute('aria-label', t().lang);
-    renderLadder(); renderCriteria(); renderList();
+    renderLadder(); renderCriteria(); renderList(); renderSites(); renderConsentTpl();
     if (view) render();
   }
   $('langs').addEventListener('click', e => {
@@ -50,16 +51,19 @@ import { templateFor } from './templates.js';
     const r = view.report;
     if (!r) return renderNotListed();
     $('result').hidden = false; $('embed').hidden = false;
+    document.querySelector('#result .figs').hidden = false;
     const tier = shown(r);
-    const state = { tier: r.tier, score: r.score, checkedAt: r.checkedAt, expired: tier === 'expired', code: r.code };
+    const isSite = r.kind === 'site';
+    const state = { tier: r.tier, score: isSite ? null : r.score, checkedAt: r.checkedAt, expired: tier === 'expired', code: r.code, site: isSite };
     $('seal').innerHTML = sealSVG(state, lang);
-    $('sealRepo').textContent = r.repo;
+    $('sealRepo').textContent = isSite ? r.host : r.repo;
     $('sealWhen').textContent = `${t().checkedOn} ${fmt(r.checkedAt)} · ${t().validUntil} ${fmt(r.expires)}`;
     $('sampleNote').textContent = view.sample ? t().sample : '';
 
     // verification bar
     const p = view.project;
-    $('verify').innerHTML = p ? `<span><b>${esc(t().verify)}</b> · ${esc(t().live)}</span>`
+    $('verify').innerHTML = p ? `<span><b>${esc(isSite ? t().siteDetails : t().verify)}</b> · ${esc(t().live)}</span>`
+      + (isSite && r.project ? `<span>${esc(fill(t().siteRuns, { project: r.project + (r.installed ? ' ' + r.installed : '') }))}</span>` : '')
       + (r.code ? `<span>${esc(t().code)}: <code>${esc(r.code)}</code></span>` : '')
       + `<span>${esc(t().nextCheck)}: ${esc(p.checking ? t().queued : fmt(p.nextCheck))}</span>`
       + (p.status === 'unreachable' ? `<span>${esc(t().unreachable)}</span>` : '')
@@ -89,11 +93,11 @@ import { templateFor } from './templates.js';
       + `<span class="track"><span class="fill" style="display:block;width:${c.score ?? 0}%"></span></span><span class="num">${c.score ?? '–'}</span></div>`).join('');
 
     const icon = { pass: '✓', partial: '◐', fail: '✗', na: '–', unknown: '?' };
-    $('cats').innerHTML = ['gate', ...CATEGORIES.map(c => c.id)].map(g => {
+    $('cats').innerHTML = ['gate', ...r.categories.map(c => c.id)].map(g => {
       const rs = r.results.filter(x => x.cat === g);
       if (!rs.length) return '';
       const c = r.categories.find(x => x.id === g);
-      return `<details class="cat"><summary>${esc(cat(g))}<span class="sc">${c ? (c.score ?? '–') : rs.every(x => x.status === 'pass') ? '✓' : '✗'}</span></summary><ul class="checks">`
+      return `<details class="cat"><summary>${esc(cat(g === 'gate' && r.kind === 'site' ? 'sitegate' : g))}<span class="sc">${c ? (c.score ?? '–') : rs.every(x => x.status === 'pass') ? '✓' : '✗'}</span></summary><ul class="checks">`
         + rs.map(x => `<li><span class="ic ${x.status}" aria-hidden="true">${icon[x.status]}</span><span class="ck"><b>${esc(ctext(x.id)[0])}</b>${x.must ? ` <span class="must" title="${esc(t().required)}">✱</span>` : ''}`
           + `<span class="meta">${esc(t()[x.status])}${x.detail ? ' · ' + esc(x.detail) : ''} · ${esc(REFS[x.id])}</span>`
           + ((x.status === 'fail' || x.status === 'partial') ? `<span class="fix">${esc(ctext(x.id)[1])}</span>` : '') + '</span></li>').join('') + '</ul></details>';
@@ -152,10 +156,14 @@ import { templateFor } from './templates.js';
   }
   function renderEmbed(r, state) {
     const q = lang === 'en' ? '' : '?lang=' + lang;
-    const img = `${BASE}badge/${r.repo}.svg${q}`, seal = `${BASE}badge/${r.repo}.svg?style=seal${lang === 'en' ? '' : '&lang=' + lang}`;
-    const link = `${BASE}r/${r.repo}`;
-    $('pvFlat').innerHTML = badgeSVG(state, lang);
-    $('pvSeal').innerHTML = sealSVG(state, lang);
+    const isSite = r.kind === 'site';
+    const path = isSite ? `badge/site/${r.host}` : `badge/${r.repo}`;
+    const img = `${BASE}${path}.svg${q}`, seal = `${BASE}${path}.svg?style=seal${lang === 'en' ? '' : '&lang=' + lang}`;
+    const link = isSite ? `${BASE}s/${r.host}` : `${BASE}r/${r.repo}`;
+    const pubState = isSite ? { ...state, score: null } : state;
+    $('pvFlat').innerHTML = badgeSVG(pubState, lang);
+    $('pvSeal').innerHTML = sealSVG(pubState, lang);
+    $('hookBox').hidden = isSite;
     $('snFlat').innerHTML = snippet(`[![Dyson-Roost](${img})](${link})`) + snippet(`<a href="${link}"><img src="${img}" alt="Dyson-Roost badge – verify at ${link}"></a>`);
     $('snSeal').innerHTML = snippet(`<a href="${link}"><img src="${seal}" width="120" height="120" alt="Dyson-Roost badge – verify at ${link}"></a>`);
     $('embedNote').textContent = t().embedNote;
@@ -183,9 +191,11 @@ import { templateFor } from './templates.js';
     }).join('');
   }
   function renderCriteria() {
-    $('crit').innerHTML = ['gate', ...CATEGORIES.map(c => c.id)].map(g => `<div><h3>${esc(cat(g))}</h3><ol>`
-      + CHECKS.filter(c => c.cat === g).map(c => `<li>${esc(ctext(c.id)[0])}${c.must ? ' <span style="color:var(--comb)" title="' + esc(t().required) + '">✱</span>' : ''}<small>${esc(REFS[c.id])}</small></li>`).join('')
+    const block = (checks, groups, prefix = '') => groups.map(g => `<div><h3>${esc(prefix + cat(g === 'gate' && prefix ? 'sitegate' : g))}</h3><ol>`
+      + checks.filter(c => c.cat === g).map(c => `<li>${esc(ctext(c.id)[0])}${c.must ? ' <span style="color:var(--comb)" title="' + esc(t().required) + '">✱</span>' : ''}<small>${esc(REFS[c.id])}</small></li>`).join('')
       + '</ol></div>').join('');
+    $('crit').innerHTML = block(CHECKS, ['gate', ...CATEGORIES.map(c => c.id)])
+      + block(SITE_CHECKS, ['gate', ...SITE_CATEGORIES.map(c => c.id)], t().schools + ' · ');
   }
 
   // ------------------------------------------------------------ all projects
@@ -202,6 +212,90 @@ import { templateFor } from './templates.js';
     if (!a || !SERVER) return;
     e.preventDefault(); go(a.dataset.key, true);
   });
+
+  // ------------------------------------------------------------ school servers
+  const siteMsg = s => { $('siteMsg').textContent = s || ''; };
+  let siteList = [];
+  function renderSitePublic(pub, siteState, note) {
+    $('result').hidden = false; $('embed').hidden = !pub;
+    document.querySelector('#result .figs').hidden = true;
+    for (const id of ['figScore', 'figFloor', 'figTier', 'bars', 'cats', 'links', 'levels', 'plan', 'notes']) $(id).textContent = '';
+    $('histBox').hidden = true;
+    const host = view.siteHost;
+    const tier = pub ? pub.tier : 'unlisted';
+    const state = { tier: tier === 'expired' ? 'gold' : tier, expired: tier === 'expired', score: null, checkedAt: pub && pub.checkedAt, site: true };
+    $('seal').innerHTML = sealSVG(state, lang);
+    $('sealRepo').textContent = host;
+    $('sealWhen').textContent = pub && pub.checkedAt ? `${t().checkedOn} ${fmt(pub.checkedAt)} · ${t().validUntil} ${fmt(pub.expires)}` : '';
+    $('sampleNote').textContent = '';
+    $('why').textContent = pub ? `${levelName(tier)} · ${fill(t().siteRuns, { project: pub.project || '' })}` : t().siteNotListed;
+    $('notes').textContent = note || (pub ? t().sitePublic : '');
+    $('verify').innerHTML = siteState ? `<span><b>${esc(t().verify)}</b> · ${esc(t().live)}</span>`
+      + `<span>${esc(t().nextCheck)}: ${esc(siteState.checking ? t().queued : fmt(siteState.nextCheck))}</span>`
+      + `<button type="button" id="recheck"${siteState.checking ? ' disabled' : ''}>${esc(t().recheck)}</button>` : '';
+    if (pub) renderEmbed({ kind: 'site', host }, state);
+  }
+  async function loadSite(host) {
+    const key = (location.hash.match(/(?:^#|&)key=([\w-]{24,128})/) || [])[1];
+    const { status, body } = await api(`api/sites/${host}`);
+    view = { siteHost: host };
+    if (status === 404) { renderSitePublic(null, null); return; }
+    let note = '';
+    if (key && body.site.hasKey) {
+      const d = await api(`api/sites/${host}/details`, { headers: { Authorization: 'Bearer ' + key } });
+      if (d.status === 200 && d.body.report) {
+        view = { siteHost: host, report: d.body.report, project: d.body.site, history: d.body.history };
+        render();
+        schedulePoll(d.body.site.checking, () => loadSite(host));
+        return;
+      }
+      note = t().siteKeyWrong;
+    }
+    renderSitePublic(body.public, body.site, note);
+    schedulePoll(body.site.checking, () => loadSite(host));
+  }
+  function schedulePoll(on, fn) { clearTimeout(poll); if (on) poll = setTimeout(fn, 4000); }
+  async function goSite(host, push) {
+    if (push) try { history.pushState(null, '', `s/${host}`); } catch { /* sandboxed */ }
+    await loadSite(host);
+    $('result').scrollIntoView({ behavior: 'smooth' });
+  }
+  async function addSite(input) {
+    let host;
+    try { host = parseHost(input); } catch { siteMsg(t().errors['bad-url']); return; }
+    if (!SERVER) { siteMsg(t().preview); return; }
+    try {
+      const { status, body } = await api('api/sites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: host }) });
+      if (status === 422) { siteMsg(t().siteNoConsent); return; }
+      if (status === 502) { siteMsg(t().siteUnreachable); return; }
+      if (status !== 200 && status !== 202) { siteMsg(t().errors[body.error] || t().errors.network); return; }
+      siteMsg(status === 202 ? t().siteAdded : '');
+      await goSite(host, true);
+      refreshSites();
+    } catch { siteMsg(t().errors.network); }
+  }
+  $('siteForm').addEventListener('submit', e => { e.preventDefault(); addSite($('siteHost').value.trim()); });
+  function renderSites() {
+    if (!siteList.length) { $('siteReg').innerHTML = `<p class="note">${esc(SERVER ? t().siteListEmpty : t().preview)}</p>`; return; }
+    $('siteReg').innerHTML = `<div class="scroll"><table class="stack"><thead><tr><th>${esc(tierWord('server', lang).replace(/^./, c => c.toUpperCase()))}</th><th>${esc(t().tier)}</th><th>${esc(t().when)}</th></tr></thead><tbody>`
+      + siteList.map(e => `<tr><td><a href="s/${esc(e.host)}" data-host="${esc(e.host)}">${esc(e.host)}</a><br><small>${esc(e.project || '')}</small></td><td><span class="pill ${esc(e.tier)}">${esc(tierWord(e.tier, lang))}</span></td><td>${esc(fmt(e.checkedAt))}</td></tr>`).join('')
+      + '</tbody></table></div>';
+  }
+  $('siteReg').addEventListener('click', e => {
+    const a = e.target.closest('a[data-host]');
+    if (!a || !SERVER) return;
+    e.preventDefault(); goSite(a.dataset.host, true);
+  });
+  async function refreshSites() {
+    if (!SERVER) return renderSites();
+    try { const { body } = await api('api/sites'); siteList = Array.isArray(body) ? body : []; } catch { siteList = []; }
+    renderSites();
+  }
+  function renderConsentTpl() {
+    const tpl = JSON.stringify({ consent: true, project: 'https://codeberg.org/ndovu09/dyson-nestbox', version: '1.36.0', listed: false,
+      privacyUrl: '/privacy', legalUrl: '/legal', detailsKeySha256: 'SHA-256 OF YOUR PRIVATE KEY', contact: 'mailto:it@school.example.lu' }, null, 2);
+    $('consentTpl').innerHTML = `<p class="note"><code>${esc(CONSENT_PATH)}</code></p>` + snippet(tpl);
+  }
 
   // ------------------------------------------------------------ talking to the server
   const msg = s => { $('msg').textContent = s || ''; };
@@ -239,9 +333,9 @@ import { templateFor } from './templates.js';
     } catch { msg(t().errors.network); } finally { $('go').disabled = false; }
   }
   async function recheck() {
-    const { status } = await api(`api/projects/${view.key}/recheck`, { method: 'POST' });
+    const { status } = await api(view.siteHost ? `api/sites/${view.siteHost}/recheck` : `api/projects/${view.key}/recheck`, { method: 'POST' });
     msg(status === 429 ? t().recheckWait : status === 202 ? t().queued : t().errors.network);
-    await loadProject(view.key);
+    if (view.siteHost) await loadSite(view.siteHost); else await loadProject(view.key);
   }
   async function refreshList() {
     if (!SERVER) return;
@@ -249,8 +343,12 @@ import { templateFor } from './templates.js';
     renderList();
   }
   $('form').addEventListener('submit', e => { e.preventDefault(); add($('repo').value.trim()); });
-  addEventListener('popstate', () => { const k = routeKey(); if (k) loadProject(k); });
+  addEventListener('popstate', () => { const h = routeSite(); if (h) return loadSite(h); const k = routeKey(); if (k) loadProject(k); });
 
+  function routeSite() {
+    const m = location.pathname.match(/\/s\/([a-z0-9.-]+\.[a-z][a-z0-9-]*)\/?$/i);
+    return m ? m[1].toLowerCase() : null;
+  }
   function routeKey() {
     const m = location.pathname.match(/\/r\/([a-z0-9.-]+\.[a-z]{2,}\/[\w.-]+\/[\w.-]+)\/?$/i);
     if (m) return m[1];
@@ -265,6 +363,9 @@ import { templateFor } from './templates.js';
     applyStatic();
     if (SERVER) {
       await refreshList();
+      refreshSites();
+      const sh = routeSite();
+      if (sh) { await loadSite(sh); return; }
       const k = routeKey();
       if (k) { await loadProject(k); return; }
       if (list.length) { const best = list.filter(e => e.score != null).sort((a, b) => b.score - a.score)[0]; if (best) { await loadProject(best.key); return; } }

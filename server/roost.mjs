@@ -14,6 +14,8 @@ import { readFile, writeFile, mkdir, rename, rm } from 'node:fs/promises';
 import { join, resolve, extname, dirname, sep } from 'node:path';
 import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 import { check, parseRepo, repoKey, isExpired, VERSION, CRITERIA_VERSION } from '../site/engine.js';
+import { checkInstall, readConsent, parseHost, publicSite } from '../site/sitecheck.js';
+import { guardFetch } from './guard.mjs';
 import { badgeSVG, sealSVG } from '../site/badge.js';
 import { LANGS } from '../site/i18n.js';
 
@@ -27,12 +29,13 @@ export function createRoost(opt = {}) {
     dataDir: resolve(opt.dataDir || 'data'),
     siteDir: resolve(opt.siteDir || new URL('../site', import.meta.url).pathname),
     publicUrl: (opt.publicUrl || 'http://localhost:8080').replace(/\/+$/, ''),
-    fetch: opt.fetch || globalThis.fetch.bind(globalThis),
+    fetch: opt.guard === false ? (opt.fetch || globalThis.fetch.bind(globalThis)) : guardFetch(opt.fetch || globalThis.fetch.bind(globalThis), opt.lookup),
     net: opt.net,
     now: opt.now || (() => new Date()),
     tokens: opt.tokens || {},
     adminToken: opt.adminToken || '',
     maxProjects: opt.maxProjects || 2000,
+    maxSites: opt.maxSites || 2000,
     recheckMs: opt.recheckMs ?? HOUR,          // shortest time between manual rechecks
     tickMs: opt.tickMs ?? 5 * 60000,
     addPerHour: opt.addPerHour ?? 10,
@@ -41,6 +44,8 @@ export function createRoost(opt = {}) {
   };
   const projects = new Map();   // key -> { key, url, added, lastCheck, lastOk, nextCheck, failures, status }
   const reports = new Map();    // key -> latest report (loaded lazily)
+  const sites = new Map();      // host -> { host, project, listed, keyHash, added, lastCheck, nextCheck, failures, status }
+  const siteReports = new Map();
   const queue = [];
   let running = null, timer = null, salt = randomBytes(16), saltDay = 0;
   const limits = new Map();
@@ -59,6 +64,15 @@ export function createRoost(opt = {}) {
   const readJSON = async (file, dflt) => { try { return JSON.parse(await readFile(file, 'utf8')); } catch { return dflt; } };
   let saving = Promise.resolve();   // one write of projects.json at a time, always the latest state
   const saveProjects = () => (saving = saving.catch(() => {}).then(() => writeJSON(pFile(), [...projects.values()])));
+  const sFile = () => join(cfg.dataDir, 'sites.json');
+  const srFile = h => join(cfg.dataDir, 'site-reports', h + '.json');
+  const shFile = h => join(cfg.dataDir, 'site-history', h + '.json');
+  let savingSites = Promise.resolve();
+  const saveSites = () => (savingSites = savingSites.catch(() => {}).then(() => writeJSON(sFile(), [...sites.values()])));
+  async function getSiteReport(h) {
+    if (!siteReports.has(h)) { const r = await readJSON(srFile(h), null); if (r) siteReports.set(h, r); }
+    return siteReports.get(h) || null;
+  }
   async function getReport(k) {
     if (!reports.has(k)) { const r = await readJSON(rFile(k), null); if (r) reports.set(k, r); }
     return reports.get(k) || null;
@@ -69,6 +83,7 @@ export function createRoost(opt = {}) {
 
   async function load() {
     for (const p of await readJSON(pFile(), [])) projects.set(p.key, p);
+    for (const s of await readJSON(sFile(), [])) sites.set(s.host, s);
     if (!projects.size && cfg.seedFile) {
       const t = await readFile(cfg.seedFile, 'utf8').catch(() => '');
       for (const line of t.split('\n').map(l => l.replace(/#.*/, '').trim()).filter(Boolean)) {
@@ -88,6 +103,12 @@ export function createRoost(opt = {}) {
   function pump() {
     if (running || !queue.length) return;
     const k = queue.shift();
+    if (k.startsWith('site:')) {
+      const s = sites.get(k.slice(5));
+      if (!s) return pump();
+      running = { key: k, promise: runSiteCheck(s).finally(() => { running = null; pump(); }) };
+      return;
+    }
     const p = projects.get(k);
     if (!p) return pump();
     running = { key: k, promise: runCheck(p).finally(() => { running = null; pump(); }) };
@@ -121,6 +142,43 @@ export function createRoost(opt = {}) {
   function tick() {
     const t = now().getTime();
     for (const p of projects.values()) if (!p.nextCheck || new Date(p.nextCheck).getTime() <= t) enqueue(p.key);
+    for (const s of sites.values()) if (!s.nextCheck || new Date(s.nextCheck).getTime() <= t) enqueue('site:' + s.host);
+  }
+
+  // A school's server. Consent is read again at every check; without it the server leaves Dyson-Roost.
+  async function runSiteCheck(s) {
+    const t = now();
+    const consent = await readConsent(cfg.fetch, s.host);
+    if (consent.status === 'missing') { await removeSite(s.host); return; }
+    if (consent.status !== 'ok') return siteFailed(s, t, 'consent file unreachable');
+    // The code part comes from the project's own result; add the project if Dyson-Roost does not know it yet.
+    const pk = consent.doc.project;
+    if (!projects.has(pk) && projects.size < cfg.maxProjects) { projects.set(pk, newProject(pk, `https://${pk}`)); await saveProjects(); enqueue(pk, true); }
+    try {
+      const report = await checkInstall(s.host, { fetch: cfg.fetch, now: t.toISOString(), net: cfg.net, consent, projectReport: await getReport(pk) });
+      report.code = hash(JSON.stringify({ ...report, code: undefined })).slice(0, 16);
+      siteReports.set(s.host, report);
+      await writeJSON(srFile(s.host), report);
+      const hist = await readJSON(shFile(s.host), []);
+      hist.push({ at: report.checkedAt, tier: report.tier, score: report.score });
+      await writeJSON(shFile(s.host), hist.slice(-104));
+      Object.assign(s, { project: pk, listed: consent.doc.listed, keyHash: consent.doc.keyHash || null, lastCheck: t.toISOString(), lastOk: t.toISOString(), nextCheck: nextAfter('site:' + s.host, t), failures: 0, status: 'ok' });
+      await saveSites();
+    } catch (e) { await siteFailed(s, t, e.message); }
+  }
+  async function siteFailed(s, t, why) {
+    s.failures = (s.failures || 0) + 1;
+    s.lastCheck = t.toISOString();
+    s.nextCheck = new Date(t.getTime() + 6 * HOUR).toISOString();
+    s.status = s.failures >= 5 ? 'unreachable' : 'retrying';
+    console.error(`dyson-roost: site ${s.host}: ${why}`);
+    await saveSites();
+  }
+  async function removeSite(h) {
+    sites.delete(h); siteReports.delete(h);
+    const i = queue.indexOf('site:' + h); if (i >= 0) queue.splice(i, 1);
+    await rm(srFile(h), { force: true }); await rm(shFile(h), { force: true });
+    await saveSites();
   }
   async function remove(k) {
     projects.delete(k); reports.delete(k);
@@ -186,7 +244,7 @@ export function createRoost(opt = {}) {
     const path = decodeURIComponent(u.pathname);
     let m;
     try {
-      if (path === '/healthz') return send(res, 200, { ok: true, version: VERSION, criteria: CRITERIA_VERSION, projects: projects.size, queue: queue.length + (running ? 1 : 0) });
+      if (path === '/healthz') return send(res, 200, { ok: true, version: VERSION, criteria: CRITERIA_VERSION, projects: projects.size, sites: sites.size, queue: queue.length + (running ? 1 : 0) });
 
       // live badge
       if ((m = path.match(new RegExp(`^/badge/${KEY_RE}\\.svg$`, 'i')))) {
@@ -200,6 +258,73 @@ export function createRoost(opt = {}) {
         if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag }); return res.end(); }
         return send(res, 200, svg, { 'Content-Type': MIME['.svg'], 'Cache-Control': 'public, max-age=300', ETag: etag,
           'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'", 'Cross-Origin-Resource-Policy': 'cross-origin', 'Access-Control-Allow-Origin': '*' });
+      }
+
+      // ---------------- school servers
+      const HOST_RE = '([a-z0-9.-]+\\.[a-z][a-z0-9-]*)';
+      const svgHeaders = etag => ({ 'Content-Type': MIME['.svg'], 'Cache-Control': 'public, max-age=300', ETag: etag,
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'", 'Cross-Origin-Resource-Policy': 'cross-origin', 'Access-Control-Allow-Origin': '*' });
+      if ((m = path.match(new RegExp(`^/badge/site/${HOST_RE}\\.svg$`, 'i')))) {
+        const h = m[1].toLowerCase();
+        const pub = sites.has(h) ? publicSite(await getSiteReport(h), now()) : null;
+        const lang = LANGS.includes(u.searchParams.get('lang')) ? u.searchParams.get('lang') : 'en';
+        const state = pub ? { tier: pub.tier === 'expired' ? 'gold' : pub.tier, expired: pub.tier === 'expired', score: null, checkedAt: pub.checkedAt, site: true } : { tier: 'unlisted', score: null, site: true };
+        const svg = u.searchParams.get('style') === 'seal' ? sealSVG(state, lang) : badgeSVG(state, lang);
+        const etag = '"' + hash(svg).slice(0, 20) + '"';
+        if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag }); return res.end(); }
+        return send(res, 200, svg, svgHeaders(etag));
+      }
+      if (path === '/api/sites' && req.method === 'GET') {
+        const list = [];
+        for (const s of sites.values()) if (s.listed) { const p = publicSite(await getSiteReport(s.host), now()); if (p) list.push(p); }
+        list.sort((a, b) => a.host.localeCompare(b.host));
+        return send(res, 200, list, { 'Cache-Control': 'no-cache' });
+      }
+      if (path === '/api/sites' && req.method === 'POST') {
+        if (!/^application\/json/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'json-only' });
+        let h;
+        try { h = parseHost(JSON.parse(await body(req)).url); } catch { return send(res, 400, { error: 'bad-host' }); }
+        if (sites.has(h)) return send(res, 200, { host: h, exists: true });
+        if (limited(req, cfg.addPerHour)) return send(res, 429, { error: 'rate-limit' }, { 'Retry-After': '3600' });
+        if (sites.size >= cfg.maxSites) return send(res, 503, { error: 'full' });
+        const consent = await readConsent(cfg.fetch, h).catch(() => ({ status: 'error' }));
+        if (consent.status === 'missing') return send(res, 422, { error: 'no-consent', why: consent.why || '' });
+        if (consent.status !== 'ok') return send(res, 502, { error: 'unreachable' });
+        sites.set(h, { host: h, project: consent.doc.project, listed: consent.doc.listed, keyHash: consent.doc.keyHash || null, added: now().toISOString(), lastCheck: null, nextCheck: now().toISOString(), failures: 0, status: 'queued' });
+        await saveSites();
+        enqueue('site:' + h, true);
+        return send(res, 202, { host: h, queued: true });
+      }
+      if ((m = path.match(new RegExp(`^/api/sites/${HOST_RE}(/details|/recheck)?$`, 'i')))) {
+        const h = m[1].toLowerCase();
+        const s = sites.get(h);
+        if (req.method === 'DELETE' && !m[2]) {
+          if (!isAdmin(req)) return send(res, 401, { error: 'admin-only' });
+          if (!s) return send(res, 404, { error: 'not-listed' });
+          await removeSite(h);
+          return send(res, 204, '');
+        }
+        if (!s) return send(res, 404, { error: 'not-listed' });
+        const checking = (running && running.key === 'site:' + h) || queue.includes('site:' + h);
+        const state = { host: h, project: s.project, status: s.status, checking, lastCheck: s.lastCheck, nextCheck: s.nextCheck, hasKey: !!s.keyHash };
+        if (req.method === 'GET' && !m[2]) return send(res, 200, { site: state, public: publicSite(await getSiteReport(h), now()) }, { 'Cache-Control': 'no-cache' });
+        if (req.method === 'GET' && m[2] === '/details') {
+          // The key itself is never stored: the server's consent file publishes only its SHA-256.
+          const key = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+          if (!s.keyHash || !/^[\w-]{24,128}$/.test(key)) return send(res, 401, { error: 'key-needed' });
+          if (limited(req, 30)) return send(res, 429, { error: 'rate-limit' });
+          const a = Buffer.from(hash(key)), b = Buffer.from(s.keyHash);
+          if (a.length !== b.length || !timingSafeEqual(a, b)) return send(res, 403, { error: 'wrong-key' });
+          return send(res, 200, { site: state, report: await getSiteReport(h), history: await readJSON(shFile(h), []) }, { 'Cache-Control': 'no-store' });
+        }
+        if (req.method === 'POST' && m[2] === '/recheck') {
+          if (checking) return send(res, 202, { queued: true });
+          const since = s.lastCheck ? now().getTime() - new Date(s.lastCheck).getTime() : Infinity;
+          if (since < cfg.recheckMs) return send(res, 429, { error: 'recheck-wait', retryAfter: Math.ceil((cfg.recheckMs - since) / 1000) });
+          enqueue('site:' + h, true);
+          return send(res, 202, { queued: true });
+        }
+        return send(res, 405, { error: 'method' });
       }
 
       if (path === '/api/projects' && req.method === 'GET') {
@@ -251,7 +376,7 @@ export function createRoost(opt = {}) {
 
       // pages and files
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-      if (path === '/' || path === '/index.html' || /^\/r\//.test(path)) {
+      if (path === '/' || path === '/index.html' || /^\/[rs]\//.test(path)) {
         const pg = await indexPage();
         return send(res, 200, pg.html, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', 'Content-Security-Policy': pg.csp });
       }
@@ -274,6 +399,6 @@ export function createRoost(opt = {}) {
     async start() { await mkdir(cfg.dataDir, { recursive: true }); await load(); tick(); if (cfg.tickMs) timer = setInterval(tick, cfg.tickMs); timer && timer.unref && timer.unref(); },
     async stop() { clearInterval(timer); queue.length = 0; if (running) await running.promise.catch(() => {}); await new Promise(r => server.close(r)); },
     idle: async () => { while (running || queue.length) { if (running) await running.promise.catch(() => {}); else await new Promise(r => setTimeout(r, 5)); } },
-    tick,
+    tick, sites,
   };
 }

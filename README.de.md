@@ -43,6 +43,10 @@ Token sind freiwillig: `GITHUB_TOKEN` für GitHub, `CODEBERG_TOKEN` für Codeber
 
 Betreiben Sie den Dienst auf einem Server (Caddy, systemd oder Docker): siehe [docs/hosting.md](docs/hosting.md). Mitmachen und Kriterien vorschlagen: [GOVERNANCE.md](GOVERNANCE.md) und [docs/community.md](docs/community.md).
 
+## Server von Schulen
+
+Eine Schule, die die Software auf ihrem eigenen Server betreibt, kann ein Abzeichen für diese Installation bekommen. Der Server veröffentlicht eine Einwilligungsdatei, `/.well-known/dyson-roost.json`; Dyson-Roost prüft ihn dann mindestens einmal pro Woche von außen. Die Öffentlichkeit sieht nur die Stufe; die Schule sieht die Einzelheiten über einen privaten Link. Siehe [docs/site-check.md](docs/site-check.md).
+
 ## Grenzen
 
 Dyson-Roost liest Dateien, Einstellungen und Header. Ein Abzeichen ist ein Zeichen guter Praxis, keine Rechtsauskunft und keine Zertifizierung.

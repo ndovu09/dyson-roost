@@ -44,6 +44,10 @@ Token si fräiwëlleg: `GITHUB_TOKEN` fir GitHub, `CODEBERG_TOKEN` fir Codeberg 
 
 Bedreift de Service op engem Server (Caddy, systemd oder Docker): kuckt [docs/hosting.md](docs/hosting.md). Matmaachen a Critèren virschloen: [GOVERNANCE.md](GOVERNANCE.md) an [docs/community.md](docs/community.md).
 
+## Server vu Schoulen
+
+Eng Schoul, déi d’Software op hirem eegene Server bedreift, kann e Badge fir dës Installatioun kréien. De Server publizéiert eng Zoustëmmungsdatei, `/.well-known/dyson-roost.json`; Dyson-Roost iwwerpréift en dann op d’mannst eemol d’Woch vu bausse. D’Ëffentlechkeet gesäit just d’Stuf; d’Schoul gesäit d’Detailer iwwer e private Link. Kuckt [docs/site-check.md](docs/site-check.md).
+
 ## Grenzen
 
 Dyson-Roost liest Dateien, Astellungen an Headeren. E Badge ass en Zeeche fir gutt Praxis, keng juristesch Meenung a keng Zertifikatioun.
