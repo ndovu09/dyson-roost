@@ -8,6 +8,6 @@
 
 **E-mail:** j.dyson@orange.fr
 
-**Hosting:** to be filled in (name and address of the server host)
+**Hosting:** Scaleway SAS, 8 rue de la Ville-l’Évêque, 75008 Paris, France, +33 1 73 50 20 00
 
 Dyson-Roost is a free, non-commercial service. It is not affiliated with Dyson Ltd. A badge is a sign of good practice based on public information; it is not a legal opinion or a certification.

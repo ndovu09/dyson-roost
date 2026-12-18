@@ -9,7 +9,7 @@
 //   DATA_DIR=/var/lib/dyson-roost        projects, reports and history (JSON files)
 //   GITHUB_TOKEN=…  CODEBERG_TOKEN=…     optional, avoid rate limits (read-only tokens are enough)
 //   ADMIN_TOKEN=…                        optional, 24+ characters, allows DELETE /api/projects/<key>
-//   TRUST_PROXY=1                        read the client address from X-Forwarded-For (only behind your own proxy)
+//   TRUST_PROXY=1                        read the client address from the last X-Forwarded-For entry (only behind your own proxy)
 //   SEED_FILE=repos.txt                  projects to start with when the data folder is empty
 
 import { createRoost } from './roost.mjs';

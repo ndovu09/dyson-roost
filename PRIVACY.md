@@ -31,7 +31,7 @@ You can complain to the CNIL (Commission nationale de l'informatique et des libe
 
 ## Transfers
 
-The server is hosted in the EU (fill in the host and country). Dyson-Roost transfers no personal data outside the EU or EEA; the services it asks about a project receive repository addresses only.
+The server is hosted by Scaleway in Paris, France. Dyson-Roost transfers no personal data outside the EU or EEA; the services it asks about a project receive repository addresses only.
 
 ## Weekly reports
 

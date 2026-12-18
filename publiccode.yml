@@ -2,7 +2,7 @@ publiccodeYmlVersion: "0.4"
 name: Dyson-Roost
 url: "https://codeberg.org/ndovu09/dyson-roost"
 landingURL: "https://codeberg.org/ndovu09/dyson-roost"
-softwareVersion: "0.2.0"
+softwareVersion: "0.2.1"
 releaseDate: "2026-12-18"
 platforms:
   - web

@@ -149,7 +149,7 @@ export function createRoost(opt = {}) {
   function clientId(req) {
     const d = Math.floor(Date.now() / DAY);
     if (d !== saltDay) { salt = randomBytes(16); saltDay = d; limits.clear(); }
-    const ip = (cfg.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '';
+    const ip = (cfg.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || '';
     return createHash('sha256').update(salt).update(ip).digest('hex').slice(0, 16);   // never written anywhere
   }
   function limited(req, max) {

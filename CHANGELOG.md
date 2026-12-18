@@ -2,6 +2,11 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 # Changelog
 
+## 0.2.1 – 18 December 2026
+
+- Publisher, security and privacy contact filled in (SECURITY.md, PRIVACY.md, legal notice, security.txt, site footer); hosting: Scaleway, Paris.
+- Behind a proxy, the client address is read from the last X-Forwarded-For entry (the one the proxy adds), so visitors cannot dodge the rate limit with their own header.
+
 ## 0.2.0 – 18 December 2026
 
 Criteria version 1.0.
