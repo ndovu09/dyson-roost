@@ -5,7 +5,7 @@
 // It only reads public data: the forge API, raw files and (optionally) the
 // project's website. Nothing is stored or sent anywhere else.
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 export const CRITERIA_VERSION = '1.0';  // bump when checks or weights change
 export const MIN_AGE_DAYS = 90;      // the repository must be at least this old
 export const VALID_DAYS = 35;        // a badge expires this long after its check

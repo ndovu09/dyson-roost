@@ -2,6 +2,10 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 # Changelog
 
+## 0.2.2 – 18 December 2026
+
+- GitHub workflows: actions pinned to exact commits (checkout v7.0.1, setup-node v7.2.0, scorecard-action v2.6.0, codeql-action upload-sarif v4.39.7). The Scorecard workflow failed because scorecard-action has no plain `v2` tag. The Scorecard starter file in the improvement plan is fixed the same way.
+
 ## 0.2.1 – 18 December 2026
 
 - Publisher, security and privacy contact filled in (SECURITY.md, PRIVACY.md, legal notice, security.txt, site footer); hosting: Scaleway, Paris.

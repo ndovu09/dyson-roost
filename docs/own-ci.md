@@ -36,7 +36,7 @@ jobs:
   roost:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       - run: git clone --depth=1 https://codeberg.org/ndovu09/dyson-roost.git /tmp/roost
       - run: node /tmp/roost/bin/roost.mjs "https://github.com/${{ github.repository }}" --min silver
