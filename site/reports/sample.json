@@ -1,0 +1,699 @@
+{
+  "tool": "dyson-roost",
+  "version": "0.2.0",
+  "criteria": "1.0",
+  "repo": "codeberg.org/example/garden-diary",
+  "url": "https://codeberg.org/example/garden-diary",
+  "platform": "forgejo",
+  "checkedAt": "2026-12-18T09:00:00.000Z",
+  "expires": "2027-01-22T09:00:00.000Z",
+  "tier": "silver",
+  "reason": "",
+  "mustFailed": [],
+  "score": 86,
+  "floor": 58,
+  "provisional": false,
+  "website": "https://garden.example.org",
+  "created": "2025-06-06T09:00:00.000Z",
+  "commits90": 24,
+  "optOut": false,
+  "links": [
+    {
+      "id": "bestPractices",
+      "url": "https://www.bestpractices.dev/projects/1"
+    },
+    {
+      "id": "observatory",
+      "url": "https://developer.mozilla.org/en-US/observatory/analyze?host=garden.example.org"
+    },
+    {
+      "id": "internetnl",
+      "url": "https://internet.nl/site/garden.example.org/"
+    },
+    {
+      "id": "reuse",
+      "url": "https://api.reuse.software/info/codeberg.org/example/garden-diary"
+    },
+    {
+      "id": "dpg",
+      "url": "https://www.digitalpublicgoods.net/registry"
+    }
+  ],
+  "categories": [
+    {
+      "id": "upkeep",
+      "weight": 1,
+      "score": 100,
+      "pending": false
+    },
+    {
+      "id": "web",
+      "weight": 1.5,
+      "score": 87,
+      "pending": false
+    },
+    {
+      "id": "code",
+      "weight": 1.5,
+      "score": 92,
+      "pending": false
+    },
+    {
+      "id": "info",
+      "weight": 1,
+      "score": 89,
+      "pending": false
+    },
+    {
+      "id": "gdpr",
+      "weight": 1.5,
+      "score": 100,
+      "pending": false
+    },
+    {
+      "id": "eu",
+      "weight": 1,
+      "score": 70,
+      "pending": false
+    },
+    {
+      "id": "lux",
+      "weight": 0.75,
+      "score": 83,
+      "pending": false
+    },
+    {
+      "id": "docs",
+      "weight": 1,
+      "score": 91,
+      "pending": false
+    },
+    {
+      "id": "standards",
+      "weight": 0.75,
+      "score": 100,
+      "pending": false
+    },
+    {
+      "id": "external",
+      "weight": 1,
+      "score": 60,
+      "pending": false
+    },
+    {
+      "id": "dpg",
+      "weight": 0.75,
+      "score": 58,
+      "pending": false
+    }
+  ],
+  "results": [
+    {
+      "id": "age",
+      "cat": "gate",
+      "weight": 0,
+      "must": true,
+      "status": "pass",
+      "detail": "560 d"
+    },
+    {
+      "id": "active",
+      "cat": "gate",
+      "weight": 0,
+      "must": true,
+      "status": "pass",
+      "detail": "12/13"
+    },
+    {
+      "id": "recent",
+      "cat": "upkeep",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "1 d"
+    },
+    {
+      "id": "steady",
+      "cat": "upkeep",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "12/13"
+    },
+    {
+      "id": "release",
+      "cat": "upkeep",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": "20 d"
+    },
+    {
+      "id": "changelog",
+      "cat": "upkeep",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": "CHANGELOG.md"
+    },
+    {
+      "id": "notArchived",
+      "cat": "upkeep",
+      "weight": 1,
+      "must": true,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "https",
+      "cat": "web",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "hsts",
+      "cat": "web",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "31536000 s"
+    },
+    {
+      "id": "csp",
+      "cat": "web",
+      "weight": 2,
+      "must": false,
+      "status": "partial",
+      "detail": "unsafe"
+    },
+    {
+      "id": "nosniff",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "referrer",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": "no-referrer"
+    },
+    {
+      "id": "framing",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "secTxt",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "cookies",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": "0"
+    },
+    {
+      "id": "tls13",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "ipv6",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "dnssec",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "fail",
+      "detail": ""
+    },
+    {
+      "id": "caa",
+      "cat": "web",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "secPolicy",
+      "cat": "code",
+      "weight": 3,
+      "must": true,
+      "status": "pass",
+      "detail": "SECURITY.md"
+    },
+    {
+      "id": "depUpdates",
+      "cat": "code",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "lockfile",
+      "cat": "code",
+      "weight": 1,
+      "must": false,
+      "status": "na",
+      "detail": "no-deps"
+    },
+    {
+      "id": "ci",
+      "cat": "code",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "1"
+    },
+    {
+      "id": "tests",
+      "cat": "code",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "scanning",
+      "cat": "code",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "sbom",
+      "cat": "code",
+      "weight": 1,
+      "must": false,
+      "status": "fail",
+      "detail": ""
+    },
+    {
+      "id": "noSecrets",
+      "cat": "info",
+      "weight": 3,
+      "must": true,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "noTokens",
+      "cat": "info",
+      "weight": 2,
+      "must": true,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "gitignore",
+      "cat": "info",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "secretScan",
+      "cat": "info",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "signed",
+      "cat": "info",
+      "weight": 2,
+      "must": false,
+      "status": "partial",
+      "detail": "38 %"
+    },
+    {
+      "id": "privacy",
+      "cat": "gdpr",
+      "weight": 3,
+      "must": true,
+      "status": "pass",
+      "detail": "PRIVACY.md"
+    },
+    {
+      "id": "controller",
+      "cat": "gdpr",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "basis",
+      "cat": "gdpr",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "retention",
+      "cat": "gdpr",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "rights",
+      "cat": "gdpr",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "authority",
+      "cat": "gdpr",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "transfers",
+      "cat": "gdpr",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "noTrackers",
+      "cat": "gdpr",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "noThirdParty",
+      "cat": "gdpr",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "0"
+    },
+    {
+      "id": "licence",
+      "cat": "eu",
+      "weight": 3,
+      "must": true,
+      "status": "pass",
+      "detail": "EUPL"
+    },
+    {
+      "id": "reuse",
+      "cat": "eu",
+      "weight": 1,
+      "must": false,
+      "status": "fail",
+      "detail": ""
+    },
+    {
+      "id": "craVuln",
+      "cat": "eu",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "craSupport",
+      "cat": "eu",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "a11y",
+      "cat": "eu",
+      "weight": 2,
+      "must": false,
+      "status": "fail",
+      "detail": ""
+    },
+    {
+      "id": "notice",
+      "cat": "eu",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "legalNotice",
+      "cat": "lux",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "docs/legal-notice.md"
+    },
+    {
+      "id": "cnpd",
+      "cat": "lux",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "langFrDe",
+      "cat": "lux",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "fr, de"
+    },
+    {
+      "id": "langLb",
+      "cat": "lux",
+      "weight": 1,
+      "must": false,
+      "status": "fail",
+      "detail": ""
+    },
+    {
+      "id": "readme",
+      "cat": "docs",
+      "weight": 2,
+      "must": true,
+      "status": "pass",
+      "detail": "321"
+    },
+    {
+      "id": "sections",
+      "cat": "docs",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "readable",
+      "cat": "docs",
+      "weight": 2,
+      "must": false,
+      "status": "pass",
+      "detail": "8.1"
+    },
+    {
+      "id": "contributing",
+      "cat": "docs",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "conduct",
+      "cat": "docs",
+      "weight": 1,
+      "must": false,
+      "status": "fail",
+      "detail": ""
+    },
+    {
+      "id": "docsDir",
+      "cat": "docs",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "about",
+      "cat": "docs",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "translated",
+      "cat": "docs",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "publiccode",
+      "cat": "standards",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "repoSecTxt",
+      "cat": "standards",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "htmlLang",
+      "cat": "standards",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": "site"
+    },
+    {
+      "id": "insights",
+      "cat": "standards",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "scorecardScore",
+      "cat": "external",
+      "weight": 2,
+      "must": false,
+      "status": "na",
+      "detail": "no-github"
+    },
+    {
+      "id": "bestPracticesLevel",
+      "cat": "external",
+      "weight": 2,
+      "must": false,
+      "status": "partial",
+      "detail": "passing"
+    },
+    {
+      "id": "observatory",
+      "cat": "external",
+      "weight": 2,
+      "must": false,
+      "status": "partial",
+      "detail": "B+"
+    },
+    {
+      "id": "reuseApi",
+      "cat": "external",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "dpgListed",
+      "cat": "dpg",
+      "weight": 2,
+      "must": false,
+      "status": "fail",
+      "detail": ""
+    },
+    {
+      "id": "ownership",
+      "cat": "dpg",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "dataExport",
+      "cat": "dpg",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "harmPolicy",
+      "cat": "dpg",
+      "weight": 1,
+      "must": false,
+      "status": "partial",
+      "detail": ""
+    },
+    {
+      "id": "sdg",
+      "cat": "dpg",
+      "weight": 1,
+      "must": false,
+      "status": "pass",
+      "detail": ""
+    }
+  ],
+  "ext": {
+    "scorecard": null,
+    "bestPractices": {
+      "id": "1",
+      "level": "passing",
+      "tiered": 200
+    },
+    "observatory": {
+      "host": "garden.example.org",
+      "grade": "B+",
+      "score": 80
+    },
+    "dpg": {
+      "stage": "",
+      "id": ""
+    }
+  },
+  "sample": true,
+  "code": "sample0000000000"
+}

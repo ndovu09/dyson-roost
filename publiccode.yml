@@ -1,0 +1,45 @@
+publiccodeYmlVersion: "0.4"
+name: Dyson-Roost
+url: "https://codeberg.org/ndovu09/dyson-roost"
+landingURL: "https://codeberg.org/ndovu09/dyson-roost"
+softwareVersion: "0.2.0"
+releaseDate: "2026-12-18"
+platforms:
+  - web
+categories:
+  - it-security
+  - compliance-management
+developmentStatus: beta
+softwareType: "standalone/web"
+description:
+  en:
+    shortDescription: "Checks open-source projects for security, GDPR, EU and Luxembourg law, upkeep and documentation, and awards a badge."
+    longDescription: >
+      Dyson-Roost reads a Codeberg, GitHub or Forgejo repository and its website and
+      scores nine areas: regular updates, website security, code and supply-chain
+      security, safety of information, the GDPR, EU law, Luxembourg law, clear
+      documentation and other standards. Projects at least 90 days old and active
+      earn a bronze, silver or gold badge, rebuilt every week and valid for 35 days.
+      The website and badges are available in English, French, German and
+      Luxembourgish. It has no dependencies and loads nothing from other sites.
+    features:
+      - Badge for security, GDPR and EU/Luxembourg law
+      - Weekly scheduled checks with expiring badges
+      - Works with Codeberg, GitHub and Forgejo
+      - Four languages
+legal:
+  license: EUPL-1.2
+  repoOwner: James Dyson
+maintenance:
+  type: community
+  contacts:
+    - name: James Dyson
+      email: j.dyson@orange.fr
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - en
+    - fr
+    - de
+    - lb
+dependsOn: {}

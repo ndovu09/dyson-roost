@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Dyson-Roost contributors
+# SPDX-License-Identifier: EUPL-1.2
+# Caddy in front of Dyson-Roost: HTTPS, TLS 1.3 and certificates are automatic.
+# Replace roost.example.lu with your address. No access log is configured, on purpose.
+roost.example.lu {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+	header -Server
+}

@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 The Dyson-Roost contributors
+# SPDX-License-Identifier: EUPL-1.2
+# /etc/systemd/system/dyson-roost.service
+[Unit]
+Description=Dyson-Roost badge service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=roost
+Group=roost
+WorkingDirectory=/opt/dyson-roost
+EnvironmentFile=/etc/dyson-roost.env
+ExecStart=/usr/bin/node server/start.mjs
+Restart=on-failure
+StateDirectory=dyson-roost
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/dyson-roost
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallFilter=@system-service
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

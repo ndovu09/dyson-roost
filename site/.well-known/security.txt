@@ -1,0 +1,4 @@
+Contact: mailto:j.dyson@orange.fr
+Expires: 2027-12-17T23:00:00.000Z
+Preferred-Languages: en, fr, de, lb
+Policy: https://codeberg.org/ndovu09/dyson-roost/src/branch/main/SECURITY.md

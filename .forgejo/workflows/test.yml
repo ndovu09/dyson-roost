@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The Dyson-Roost contributors
+# SPDX-License-Identifier: EUPL-1.2
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: codeberg-tiny
+    container:
+      image: node:22-bookworm
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+      - run: npm test
+      - name: Criteria docs match the code
+        run: |
+          node scripts/make-criteria.mjs
+          git diff --exit-code docs/
+      - name: No dependencies to audit
+        run: node -e "const p=require('./package.json');if(Object.keys({...p.dependencies,...p.devDependencies}).length){console.error('Dyson-Roost has no dependencies. Run npm audit if you add one.');process.exit(1)}"
