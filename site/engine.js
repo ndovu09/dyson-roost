@@ -5,14 +5,19 @@
 // It only reads public data: the forge API, raw files and (optionally) the
 // project's website. Nothing is stored or sent anywhere else.
 
-export const VERSION = '0.3.0';
-export const CRITERIA_VERSION = '1.1';  // bump when checks or weights change
+import { countriesOf, needsLegalNotice, authoritiesNamed, nationalLangs, extraLangs, anyEU } from './countries.js';
+
+export const VERSION = '0.4.0';
+export const CRITERIA_VERSION = '1.2';  // bump when checks or weights change
 export const MIN_AGE_DAYS = 90;      // the repository must be at least this old
 export const VALID_DAYS = 35;        // a badge expires this long after its check
 const DAY = 86400000;
 
 // ---------------------------------------------------------------- categories
 // weight = share of the overall score. "na" checks drop out of the sums.
+// Any data protection authority, or the right to complain in general words (0.4.0: CNIL, ICO and the Gambian Information Commission too).
+const COMPLAIN = /CNPD|CNIL|\bICO\b|Information Commission|supervisory authority|data protection authority|autorit[ée] de contr[ôo]le|Aufsichtsbeh[öo]rde/i;
+
 export const CATEGORIES = [
   { id: 'upkeep',   weight: 1 },
   { id: 'web',      weight: 1.5 },
@@ -20,7 +25,7 @@ export const CATEGORIES = [
   { id: 'info',     weight: 1 },
   { id: 'gdpr',     weight: 1.5 },
   { id: 'eu',       weight: 1 },
-  { id: 'lux',      weight: 0.75 },
+  { id: 'nat',      weight: 0.75 },  // 0.4.0: national law of the countries the project declares (Luxembourg by default)
   { id: 'docs',     weight: 1 },
   { id: 'standards',weight: 0.75 },
   { id: 'external', weight: 1 },     // independent tests run by others (Scorecard, Observatory…)
@@ -186,6 +191,7 @@ export async function collect(input, opt = {}) {
   let decl = {};
   try { if (facts.files.roost) decl = JSON.parse(facts.files.roost.text) || {}; } catch { decl = { invalid: true }; }
   facts.decl = decl;
+  facts.countries = countriesOf(decl); // 0.4.0
 
   const site = decl.website || meta.homepage;
   if (site && opt.website !== false) facts.site = await checkSite(f, site);
@@ -390,6 +396,7 @@ function weeksActive(facts, now) {
   return w.size;
 }
 const personal = f => f.decl.personalData !== false;
+const cs = f => f.countries || countriesOf(f.decl); // 0.4.0: the declared countries (Luxembourg by default)
 // A translation file or folder for one language code: i18n/fr.json, README.fr.md, locales/de/, values-lb/
 const langRe = c => new RegExp(`(^|/)(i18n|locales?|lang|langs|translations?|l10n|po)/${c}([_-][A-Za-z]{2})?([./]|$)|\\.${c}\\.(md|json|ya?ml|po|html|txt|properties)$|(^|/)${c}([_-][A-Z]{2})?\\.(json|po|ya?ml|properties|ftl)$|values-${c}(-r[A-Z]{2})?/|(^|/)docs/${c}/`, 'i');
 function noNpmDeps(f) {
@@ -532,7 +539,7 @@ export const CHECKS = [
   { id: 'rights', cat: 'gdpr', weight: 1, run: f => !personal(f) ? NA('') :
       yes(/right (of|to) access|erasure|rectification|portability|droit d.acc[eè]s|effacement|Auskunft|L[öo]schung/i.test(text(f, 'privacy'))) },
   { id: 'authority', cat: 'gdpr', weight: 1, run: f => !personal(f) ? NA('') :
-      yes(/CNPD|supervisory authority|data protection authority|autorit[ée] de contr[ôo]le|Aufsichtsbeh[öo]rde/i.test(text(f, 'privacy'))) },
+      yes(COMPLAIN.test(text(f, 'privacy'))) },
   { id: 'transfers', cat: 'gdpr', weight: 1, run: f => !personal(f) ? NA('') :
       yes(/transfer|outside the (EU|EEA)|third countr|transfert|pays tiers|Drittl[äa]nd|[ÜU]bermittlung|hosted in|h[ée]berg/i.test(text(f, 'privacy'))) },
   { id: 'noTrackers', cat: 'gdpr', weight: 2, run: f => {
@@ -572,17 +579,32 @@ export const CHECKS = [
   } },
   { id: 'notice', cat: 'eu', weight: 1, run: f => yes(has(f, /^(NOTICE|THIRD[-_]PARTY[-_\w]*|CREDITS)(\.md|\.txt)?$|^docs\/(credits|third-party)[\w-]*\.md$|^LICENSES\//i)) },
 
-  // Luxembourg
-  { id: 'legalNotice', cat: 'lux', weight: 2, run: f => {
+  // National law (0.4.0): the countries in roost.json ("countries": ["LU", "GM"]); Luxembourg when none is given
+  { id: 'legalNotice', cat: 'nat', weight: 2, run: f => {
+      if (!needsLegalNotice(cs(f))) return NA(cs(f).join(', '));
       if (f.decl.website === false || (!f.site && !f.meta.homepage && f.decl.personalData === false)) return NA('');
       return f.files.legal ? P(f.files.legal.path) : /legal notice|imprint|impressum|mentions l[ée]gales/i.test(text(f, 'readme') + text(f, 'privacy')) ? H('') : F('');
   } },
-  { id: 'cnpd', cat: 'lux', weight: 1, run: f => !personal(f) ? NA('') : yes(/\bCNPD\b|Commission nationale pour la protection des donn/i.test(text(f, 'privacy'))) },
-  { id: 'langFrDe', cat: 'lux', weight: 2, run: f => {
-      const fr = has(f, langRe('fr')), de = has(f, langRe('de'));
-      return fr && de ? P('fr, de') : fr || de ? H(fr ? 'fr' : 'de') : F('');
+  { id: 'natAuthority', cat: 'nat', weight: 1, run: f => {
+      if (!personal(f)) return NA('');
+      const { named, missing } = authoritiesNamed(cs(f), text(f, 'privacy'));
+      if (!named.length && !missing.length) return NA(cs(f).join(', '));
+      // Partly done when the notice names some authority (another country's, or in general words): people can complain, but not to the right body.
+      const some = named.length || COMPLAIN.test(text(f, 'privacy'));
+      return !missing.length ? P(named.join(', ')) : some ? H(missing.join(', ')) : F(missing.join(', '));
   } },
-  { id: 'langLb', cat: 'lux', weight: 1, run: f => yes(has(f, langRe('lb'))) },
+  { id: 'langNational', cat: 'nat', weight: 2, run: f => {
+      const want = nationalLangs(cs(f));
+      if (!want.length) return NA('en');
+      const got = want.filter(l => has(f, langRe(l)));
+      return got.length === want.length ? P(got.join(', ')) : got.length ? H(got.join(', ')) : F(want.join(', '));
+  } },
+  { id: 'langExtra', cat: 'nat', weight: 1, run: f => {
+      const want = extraLangs(cs(f));
+      if (!want.length) return NA('');
+      const got = want.filter(l => has(f, langRe(l)));
+      return got.length === want.length ? P(got.join(', ')) : got.length ? H(got.join(', ')) : F(want.join(', '));
+  } },
 
   // documentation
   { id: 'readme', cat: 'docs', weight: 2, must: true, run: f => {
@@ -728,6 +750,7 @@ export function evaluate(facts) {
     platform: facts.ref.kind, checkedAt: facts.checkedAt, expires,
     tier: d.tier, reason: d.reason, mustFailed: d.mustFailed || [],
     score: sc.score, floor: sc.floor, provisional: sc.provisional,
+    countries: facts.countries || ['LU'], eu: anyEU(facts.countries || ['LU']), // 0.4.0: the country profile used
     website: facts.site ? facts.site.url : '', created: facts.meta.created, commits90: facts.commits.length,
     optOut: facts.decl.optOut === true,
     latestRelease: latestRelease(facts.releaseTags || []),

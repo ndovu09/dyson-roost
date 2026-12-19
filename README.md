@@ -12,7 +12,7 @@ Dyson-Roost checks an open-source project on Codeberg or GitHub and awards a bad
 - safety of information,
 - the GDPR,
 - EU law (licence, Cyber Resilience Act, accessibility),
-- Luxembourg law (legal notice, CNPD, languages),
+- national law of the countries it is used in – Luxembourg, France, Germany, the UK or The Gambia (legal notice, data protection authority, languages; see [docs/countries.md](docs/countries.md)),
 - clear documentation,
 - other standards (publiccode.yml, Security Insights, WCAG basics),
 - independent tests (OpenSSF Scorecard and Best Practices, MDN Observatory, REUSE),

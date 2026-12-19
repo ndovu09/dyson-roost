@@ -12,7 +12,7 @@ Five steps: working towards compliance, then bronze (score 60, every area at lea
 
 Once added, a project stays on Dyson-Roost. It is checked again at least once a week, and after every push if the project sets up the webhook. The badge in a README or on a website is drawn live, so it moves up or down as soon as the result changes, and expires 35 days after the last successful check.
 
-A project can add a roost.json file to say what cannot be seen from outside, for example {"personalData": false} for a library that handles no personal data, or its website address.
+A project can add a roost.json file to say what cannot be seen from outside, for example {"personalData": false} for a library that handles no personal data, its website address, or the countries it is used in: {"countries": ["LU", "GM"]} (LU, FR, DE, GB, GM; Luxembourg if none is given).
 
 ## Gate: age and activity
 
@@ -79,7 +79,7 @@ A project can add a roost.json file to say what cannot be seen from outside, for
 | States the legal basis | 1 | GDPR Art. 6, 13(1)(c) | Give the Article 6 basis for each use of data. |
 | States how long data is kept | 1 | GDPR Art. 13(2)(a) | Give a retention period or the rule used to set it. |
 | Explains people’s rights | 1 | GDPR Art. 15–21 | List access, rectification, erasure, restriction, objection and portability. |
-| Mentions the right to complain to an authority | 1 | GDPR Art. 13(2)(d), 77 | Name the supervisory authority (in Luxembourg: the CNPD). |
+| Mentions the right to complain to an authority | 1 | GDPR Art. 13(2)(d), 77 | Say that people can complain to a data protection authority (in Luxembourg the CNPD, in France the CNIL, in the UK the ICO). |
 | Says where data is hosted or transferred | 1 | GDPR Art. 13(1)(f), Chapter V | State the hosting country and any transfer outside the EU or EEA, with its safeguard. |
 | No trackers or advertising scripts | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Remove analytics and ad scripts, or load them only after consent. |
 | No third-party loads (fonts, CDNs) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Host fonts and libraries yourself; every outside request shares the visitor’s IP address. |
@@ -95,14 +95,14 @@ A project can add a roost.json file to say what cannot be seen from outside, for
 | Accessibility statement | 2 | Directive (EU) 2019/882 (EAA) · Directive (EU) 2016/2102 · EN 301 549 | Add an accessibility statement (WCAG 2.2 AA / EN 301 549 status, known gaps, contact). |
 | Third-party notices | 1 | EUPL-1.2 Art. 5 · licence attribution terms | List bundled third-party code and its licences in NOTICE or LICENSES/. |
 
-## Luxembourg law (area weight 0.75)
+## National law (area weight 0.75)
 
 | Check | Weight | Source | How to fix |
 |---|---|---|---|
-| Legal notice (mentions légales) | 2 | Loi du 14 août 2000 relative au commerce électronique | Publish who runs the service: name, address, e-mail and, for a business, its RCS number. |
-| Names the CNPD | 1 | Loi du 1er août 2018 (CNPD) | Name the Commission nationale pour la protection des données as the authority for complaints. |
-| Available in French and German | 2 | Loi du 24 février 1984 sur le régime des langues | Translate the interface or the guides into French and German. |
-| Available in Luxembourgish | 1 | Loi du 24 février 1984 sur le régime des langues | Add Luxembourgish (lb) and have a native speaker review it. |
+| Legal notice (mentions légales, Impressum) | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Publish who runs the service: name, address, e-mail and, for a business, its registration number. Required in Luxembourg, France, Germany and the UK. |
+| Names each country’s data protection authority | 1 | LU loi du 1er août 2018 · FR loi Informatique et Libertés · DE BDSG · UK DPA 2018 · GM Personal Data Protection and Privacy Act | Name the authority people can complain to in each country in roost.json: CNPD (Luxembourg), CNIL (France), BfDI or the state authority (Germany), ICO (UK), the Information Commission (The Gambia). |
+| Available in the languages of its countries | 2 | LU loi du 24 février 1984 · FR loi du 4 août 1994 (loi Toubon) | Translate the interface or the guides into the languages of the countries in roost.json (Luxembourg: French and German; France: French; Germany: German). |
+| Also in the national language (Luxembourgish) | 1 | LU loi du 24 février 1984 sur le régime des langues | Add Luxembourgish (lb) and have a native speaker review it. |
 
 ## Clear documentation (area weight 1)
 
@@ -187,8 +187,8 @@ Anyone can see a server’s level. The details and the improvement plan are show
 
 | Check | Weight | Source | How to fix |
 |---|---|---|---|
-| Privacy notice published on the server ✱ | 3 | GDPR Art. 12–14 · Loi du 1er août 2018 | Publish the school’s privacy notice as a page on this server and give its address as privacyUrl. It should name the controller, the legal basis, retention, people’s rights and the CNPD. |
-| Legal notice published on the server ✱ | 2 | Loi du 14 août 2000 (LU) · LCEN art. 1-1 (FR) | Publish a legal notice page (who runs the server, postal address, e-mail or phone, host) and give its address as legalUrl. |
+| Privacy notice published on the server ✱ | 3 | GDPR Art. 12–14 · UK GDPR · the national data protection law of the server’s country (docs/countries.md) | Publish the school’s privacy notice as a page on this server and give its address as privacyUrl. It should name the controller, the legal basis, retention, people’s rights and the CNPD. |
+| Legal notice published on the server ✱ | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Publish a legal notice page (who runs the server, postal address, e-mail or phone, host) and give its address as legalUrl. |
 | No third-party loads (fonts, CDNs) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Host fonts and libraries yourself; every outside request shares the visitor’s IP address. |
 | No trackers or advertising scripts | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Remove analytics and ad scripts, or load them only after consent. |
 | Pages declare their language (WCAG 3.1.1) | 1 | WCAG 2.2 SC 3.1.1 | Set <html lang="…"> on every page. |

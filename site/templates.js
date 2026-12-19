@@ -8,7 +8,7 @@
 // Which starter file helps with which check.
 export const FOR_CHECK = {
   secPolicy: 'security', craVuln: 'security', craSupport: 'security',
-  privacy: 'privacy', controller: 'privacy', basis: 'privacy', retention: 'privacy', rights: 'privacy', authority: 'privacy', transfers: 'privacy', cnpd: 'privacy', dataExport: 'privacy',
+  privacy: 'privacy', controller: 'privacy', basis: 'privacy', retention: 'privacy', rights: 'privacy', authority: 'privacy', transfers: 'privacy', cnpd: 'privacy', natAuthority: 'privacy', dataExport: 'privacy',
   legalNotice: 'legal', sitePrivacy: 'privacy', siteLegal: 'legal', a11y: 'a11y', contributing: 'contributing', conduct: 'conduct', harmPolicy: 'conduct', ownership: 'governance',
   changelog: 'changelog', gitignore: 'gitignore', depUpdates: 'renovate',
   https: 'headers', hsts: 'headers', csp: 'headers', nosniff: 'headers', referrer: 'headers', framing: 'headers', cookies: 'headers', observatory: 'headers',

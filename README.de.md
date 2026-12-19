@@ -4,7 +4,7 @@
 
 [English](README.md) · [Français](README.fr.md) · **Deutsch** · [Lëtzebuergesch](README.lb.md)
 
-Dyson-Roost prüft ein Open-Source-Projekt auf Codeberg oder GitHub und vergibt ein Abzeichen auf fünf Stufen. Es betrachtet elf Bereiche: regelmäßige Updates, Website-Sicherheit, Code- und Lieferkettensicherheit, Informationssicherheit, DSGVO, EU-Recht, Luxemburger Recht, klare Dokumentation, weitere Standards, unabhängige Tests und den Standard für digitale öffentliche Güter.
+Dyson-Roost prüft ein Open-Source-Projekt auf Codeberg oder GitHub und vergibt ein Abzeichen auf fünf Stufen. Es betrachtet elf Bereiche: regelmäßige Updates, Website-Sicherheit, Code- und Lieferkettensicherheit, Informationssicherheit, DSGVO, EU-Recht, nationales Recht der Länder, in denen es genutzt wird (Luxemburg, Frankreich, Deutschland, Vereinigtes Königreich, Gambia; siehe docs/countries.md), klare Dokumentation, weitere Standards, unabhängige Tests und den Standard für digitale öffentliche Güter.
 
 Ein Projekt muss zuerst mindestens 90 Tage alt sein und in mindestens 4 der letzten 13 Wochen aktiv gewesen sein. Einige Prüfungen sind für jedes Abzeichen Pflicht. Die vollständige Liste steht in [docs/criteria.de.md](docs/criteria.de.md).
 

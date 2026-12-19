@@ -29,7 +29,8 @@ Dyson-Roost checks a server only while it publishes this file:
   "privacyUrl": "/privacy",
   "legalUrl": "/legal",
   "detailsKeySha256": "SHA-256 of the school's private key, 64 hex characters",
-  "contact": "mailto:it@school.example.lu"
+  "contact": "mailto:it@school.example.lu",
+  "country": "LU"
 }
 ```
 
@@ -42,6 +43,7 @@ Dyson-Roost checks a server only while it publishes this file:
 | `privacyUrl`, `legalUrl` | Pages on the same server that a program can read (not `#/…` pages drawn by script). |
 | `detailsKeySha256` | The SHA-256 of a secret key. Whoever has the key can see the details. |
 | `contact` | Optional `mailto:` or `https:` address, shown to the key holder only. |
+| `country` | (0.4.0) Where the server is: `LU`, `FR`, `DE`, `GB`, `GM` or `XX` (another country). It decides which data protection authority the privacy notice should name and whether a legal notice is required (not in The Gambia or `XX`; given anyway, it is checked). Default: `LU`. See [countries.md](countries.md). |
 
 - **Adding a server:** anyone can type the address on the site, but nothing is stored unless the file is there.
 - **Leaving:** remove the file, or set `"consent": false`. At its next check, Dyson-Roost deletes the server's results and history. The admin can also remove it at once (`DELETE /api/sites/<host>`).

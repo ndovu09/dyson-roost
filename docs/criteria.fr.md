@@ -12,7 +12,7 @@ Cinq niveaux : en progression vers la conformité, puis bronze (score 60, chaque
 
 Une fois ajouté, un projet reste sur Dyson-Roost. Il est vérifié au moins une fois par semaine, et après chaque push si le projet configure le webhook. Le badge d’un README ou d’un site est dessiné en direct : il monte ou descend dès que le résultat change, et expire 35 jours après la dernière vérification réussie.
 
-Un projet peut ajouter un fichier roost.json pour indiquer ce qui ne se voit pas de l’extérieur, par exemple {"personalData": false} pour une bibliothèque sans données personnelles, ou l’adresse de son site.
+Un projet peut ajouter un fichier roost.json pour indiquer ce qui ne se voit pas de l’extérieur, par exemple {"personalData": false} pour une bibliothèque sans données personnelles, l’adresse de son site, ou les pays où il est utilisé : {"countries": ["LU", "GM"]} (LU, FR, DE, GB, GM ; le Luxembourg si rien n’est indiqué).
 
 ## Seuil : âge et activité
 
@@ -79,7 +79,7 @@ Un projet peut ajouter un fichier roost.json pour indiquer ce qui ne se voit pas
 | Indique la base légale | 1 | GDPR Art. 6, 13(1)(c) | Donnez la base de l’article 6 pour chaque usage des données. |
 | Indique la durée de conservation | 1 | GDPR Art. 13(2)(a) | Donnez une durée de conservation ou la règle qui la fixe. |
 | Explique les droits des personnes | 1 | GDPR Art. 15–21 | Citez accès, rectification, effacement, limitation, opposition et portabilité. |
-| Mentionne le droit de réclamation | 1 | GDPR Art. 13(2)(d), 77 | Nommez l’autorité de contrôle (au Luxembourg : la CNPD). |
+| Mentionne le droit de réclamation | 1 | GDPR Art. 13(2)(d), 77 | Indiquez que l’on peut saisir une autorité de protection des données (au Luxembourg la CNPD, en France la CNIL, au Royaume-Uni l’ICO). |
 | Indique où les données sont hébergées ou transférées | 1 | GDPR Art. 13(1)(f), Chapter V | Indiquez le pays d’hébergement et tout transfert hors UE ou EEE, avec sa garantie. |
 | Aucun traceur ni script publicitaire | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Retirez les scripts de mesure et de publicité, ou chargez-les seulement après consentement. |
 | Aucun chargement tiers (polices, CDN) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Hébergez vous-même polices et bibliothèques ; chaque requête externe transmet l’IP du visiteur. |
@@ -95,14 +95,14 @@ Un projet peut ajouter un fichier roost.json pour indiquer ce qui ne se voit pas
 | Déclaration d’accessibilité | 2 | Directive (EU) 2019/882 (EAA) · Directive (EU) 2016/2102 · EN 301 549 | Ajoutez une déclaration d’accessibilité (état WCAG 2.2 AA / EN 301 549, lacunes connues, contact). |
 | Mentions des tiers | 1 | EUPL-1.2 Art. 5 · licence attribution terms | Listez le code tiers inclus et ses licences dans NOTICE ou LICENSES/. |
 
-## Droit luxembourgeois (poids du domaine 0.75)
+## Droit national (poids du domaine 0.75)
 
 | Vérification | Poids | Source | Comment corriger |
 |---|---|---|---|
-| Mentions légales | 2 | Loi du 14 août 2000 relative au commerce électronique | Publiez qui exploite le service : nom, adresse, e-mail et, pour une entreprise, son numéro RCS. |
-| Nomme la CNPD | 1 | Loi du 1er août 2018 (CNPD) | Nommez la Commission nationale pour la protection des données comme autorité de réclamation. |
-| Disponible en français et en allemand | 2 | Loi du 24 février 1984 sur le régime des langues | Traduisez l’interface ou les guides en français et en allemand. |
-| Disponible en luxembourgeois | 1 | Loi du 24 février 1984 sur le régime des langues | Ajoutez le luxembourgeois (lb) et faites-le relire par un locuteur natif. |
+| Mentions légales | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Publiez qui exploite le service : nom, adresse, e-mail et, pour une entreprise, son numéro d’immatriculation. Obligatoire au Luxembourg, en France, en Allemagne et au Royaume-Uni. |
+| Nomme l’autorité de protection des données de chaque pays | 1 | LU loi du 1er août 2018 · FR loi Informatique et Libertés · DE BDSG · UK DPA 2018 · GM Personal Data Protection and Privacy Act | Nommez l’autorité de réclamation de chaque pays indiqué dans roost.json : CNPD (Luxembourg), CNIL (France), BfDI ou l’autorité du Land (Allemagne), ICO (Royaume-Uni), Information Commission (Gambie). |
+| Disponible dans les langues de ses pays | 2 | LU loi du 24 février 1984 · FR loi du 4 août 1994 (loi Toubon) | Traduisez l’interface ou les guides dans les langues des pays indiqués dans roost.json (Luxembourg : français et allemand ; France : français ; Allemagne : allemand). |
+| Aussi dans la langue nationale (luxembourgeois) | 1 | LU loi du 24 février 1984 sur le régime des langues | Ajoutez le luxembourgeois (lb) et faites-le relire par un locuteur natif. |
 
 ## Documentation claire (poids du domaine 1)
 
@@ -187,8 +187,8 @@ Tout le monde peut voir le niveau d’un serveur. Le détail et le plan d’amé
 
 | Vérification | Poids | Source | Comment corriger |
 |---|---|---|---|
-| Politique de confidentialité publiée sur le serveur ✱ | 3 | GDPR Art. 12–14 · Loi du 1er août 2018 | Publiez la politique de confidentialité de l’école comme page de ce serveur et indiquez son adresse dans privacyUrl. Elle doit nommer le responsable, la base légale, la durée de conservation, les droits et la CNPD. |
-| Mentions légales publiées sur le serveur ✱ | 2 | Loi du 14 août 2000 (LU) · LCEN art. 1-1 (FR) | Publiez une page de mentions légales (qui exploite le serveur, adresse postale, e-mail ou téléphone, hébergeur) et indiquez son adresse dans legalUrl. |
+| Politique de confidentialité publiée sur le serveur ✱ | 3 | GDPR Art. 12–14 · UK GDPR · the national data protection law of the server’s country (docs/countries.md) | Publiez la politique de confidentialité de l’école comme page de ce serveur et indiquez son adresse dans privacyUrl. Elle doit nommer le responsable, la base légale, la durée de conservation, les droits et la CNPD. |
+| Mentions légales publiées sur le serveur ✱ | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Publiez une page de mentions légales (qui exploite le serveur, adresse postale, e-mail ou téléphone, hébergeur) et indiquez son adresse dans legalUrl. |
 | Aucun chargement tiers (polices, CDN) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Hébergez vous-même polices et bibliothèques ; chaque requête externe transmet l’IP du visiteur. |
 | Aucun traceur ni script publicitaire | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Retirez les scripts de mesure et de publicité, ou chargez-les seulement après consentement. |
 | Les pages déclarent leur langue (WCAG 3.1.1) | 1 | WCAG 2.2 SC 3.1.1 | Ajoutez <html lang="…"> sur chaque page. |

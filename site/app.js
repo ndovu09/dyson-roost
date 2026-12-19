@@ -58,6 +58,8 @@ import { SITE_CHECKS, SITE_CATEGORIES, parseHost, CONSENT_PATH } from './siteche
     $('seal').innerHTML = sealSVG(state, lang);
     $('sealRepo').textContent = isSite ? r.host : r.repo;
     $('sealWhen').textContent = `${t().checkedOn} ${fmt(r.checkedAt)} · ${t().validUntil} ${fmt(r.expires)}`;
+    // 0.4.0: which country's rules were used
+    if (r.countries) $('sealWhen').textContent += ` · ${t().countries}: ${r.countries.map(c => t().countryNames[c] || c).join(', ')}`;
     $('sampleNote').textContent = view.sample ? t().sample : '';
 
     // verification bar

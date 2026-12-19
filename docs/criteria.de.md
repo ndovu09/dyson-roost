@@ -12,7 +12,7 @@ Fünf Stufen: auf dem Weg zur Konformität, dann Bronze (Wert 60, jeder Bereich 
 
 Ein hinzugefügtes Projekt bleibt bei Dyson-Roost. Es wird mindestens einmal pro Woche erneut geprüft, und nach jedem Push, wenn das Projekt den Webhook einrichtet. Das Abzeichen in einem README oder auf einer Website wird live erzeugt: Es steigt oder sinkt, sobald sich das Ergebnis ändert, und läuft 35 Tage nach der letzten erfolgreichen Prüfung ab.
 
-Ein Projekt kann eine Datei roost.json anlegen, um anzugeben, was von außen nicht sichtbar ist, etwa {"personalData": false} für eine Bibliothek ohne personenbezogene Daten oder die Adresse der Website.
+Ein Projekt kann eine Datei roost.json anlegen, um anzugeben, was von außen nicht sichtbar ist, etwa {"personalData": false} für eine Bibliothek ohne personenbezogene Daten, die Adresse der Website oder die Länder, in denen es genutzt wird: {"countries": ["LU", "GM"]} (LU, FR, DE, GB, GM; ohne Angabe Luxemburg).
 
 ## Schwelle: Alter und Aktivität
 
@@ -79,7 +79,7 @@ Ein Projekt kann eine Datei roost.json anlegen, um anzugeben, was von außen nic
 | Nennt die Rechtsgrundlage | 1 | GDPR Art. 6, 13(1)(c) | Nennen Sie für jede Datennutzung die Grundlage nach Artikel 6. |
 | Nennt die Speicherdauer | 1 | GDPR Art. 13(2)(a) | Nennen Sie eine Speicherdauer oder die Regel dafür. |
 | Erklärt die Rechte der Betroffenen | 1 | GDPR Art. 15–21 | Nennen Sie Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Übertragbarkeit. |
-| Nennt das Beschwerderecht bei einer Behörde | 1 | GDPR Art. 13(2)(d), 77 | Nennen Sie die Aufsichtsbehörde (in Luxemburg: die CNPD). |
+| Nennt das Beschwerderecht bei einer Behörde | 1 | GDPR Art. 13(2)(d), 77 | Weisen Sie auf das Beschwerderecht bei einer Datenschutzbehörde hin (in Luxemburg die CNPD, in Frankreich die CNIL, im Vereinigten Königreich das ICO). |
 | Nennt Hosting-Ort oder Übermittlungen | 1 | GDPR Art. 13(1)(f), Chapter V | Nennen Sie das Hosting-Land und jede Übermittlung außerhalb von EU/EWR mit der Garantie dafür. |
 | Keine Tracker oder Werbeskripte | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Entfernen Sie Analyse- und Werbeskripte oder laden Sie sie erst nach Einwilligung. |
 | Keine Inhalte von Dritten (Schriften, CDNs) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Hosten Sie Schriften und Bibliotheken selbst; jede externe Anfrage gibt die IP-Adresse weiter. |
@@ -95,14 +95,14 @@ Ein Projekt kann eine Datei roost.json anlegen, um anzugeben, was von außen nic
 | Erklärung zur Barrierefreiheit | 2 | Directive (EU) 2019/882 (EAA) · Directive (EU) 2016/2102 · EN 301 549 | Legen Sie eine Erklärung zur Barrierefreiheit an (Stand WCAG 2.2 AA / EN 301 549, bekannte Lücken, Kontakt). |
 | Hinweise zu Drittkomponenten | 1 | EUPL-1.2 Art. 5 · licence attribution terms | Führen Sie enthaltenen Fremdcode und dessen Lizenzen in NOTICE oder LICENSES/ auf. |
 
-## Luxemburger Recht (Bereichsgewicht 0.75)
+## Nationales Recht (Bereichsgewicht 0.75)
 
 | Prüfung | Gewicht | Quelle | So beheben |
 |---|---|---|---|
-| Impressum (mentions légales) | 2 | Loi du 14 août 2000 relative au commerce électronique | Veröffentlichen Sie, wer den Dienst betreibt: Name, Anschrift, E-Mail und bei Unternehmen die RCS-Nummer. |
-| Nennt die CNPD | 1 | Loi du 1er août 2018 (CNPD) | Nennen Sie die Commission nationale pour la protection des données als Beschwerdestelle. |
-| Auf Französisch und Deutsch verfügbar | 2 | Loi du 24 février 1984 sur le régime des langues | Übersetzen Sie Oberfläche oder Anleitungen ins Französische und Deutsche. |
-| Auf Luxemburgisch verfügbar | 1 | Loi du 24 février 1984 sur le régime des langues | Ergänzen Sie Luxemburgisch (lb) und lassen Sie es von Muttersprachlern prüfen. |
+| Impressum (mentions légales) | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Veröffentlichen Sie, wer den Dienst betreibt: Name, Anschrift, E-Mail und bei Unternehmen die Registernummer. Pflicht in Luxemburg, Frankreich, Deutschland und im Vereinigten Königreich. |
+| Nennt die Datenschutzbehörde jedes Landes | 1 | LU loi du 1er août 2018 · FR loi Informatique et Libertés · DE BDSG · UK DPA 2018 · GM Personal Data Protection and Privacy Act | Nennen Sie für jedes Land in roost.json die Beschwerdestelle: CNPD (Luxemburg), CNIL (Frankreich), BfDI oder die Landesbehörde (Deutschland), ICO (Vereinigtes Königreich), Information Commission (Gambia). |
+| In den Sprachen seiner Länder verfügbar | 2 | LU loi du 24 février 1984 · FR loi du 4 août 1994 (loi Toubon) | Übersetzen Sie Oberfläche oder Anleitungen in die Sprachen der Länder in roost.json (Luxemburg: Französisch und Deutsch; Frankreich: Französisch; Deutschland: Deutsch). |
+| Auch in der Nationalsprache (Luxemburgisch) | 1 | LU loi du 24 février 1984 sur le régime des langues | Ergänzen Sie Luxemburgisch (lb) und lassen Sie es von Muttersprachlern prüfen. |
 
 ## Klare Dokumentation (Bereichsgewicht 1)
 
@@ -187,8 +187,8 @@ Jeder kann die Stufe eines Servers sehen. Die Einzelheiten und den Verbesserungs
 
 | Prüfung | Gewicht | Quelle | So beheben |
 |---|---|---|---|
-| Datenschutzerklärung auf dem Server veröffentlicht ✱ | 3 | GDPR Art. 12–14 · Loi du 1er août 2018 | Veröffentlichen Sie die Datenschutzerklärung der Schule als Seite auf diesem Server und tragen Sie die Adresse als privacyUrl ein. Sie sollte Verantwortlichen, Rechtsgrundlage, Speicherdauer, Rechte und die CNPD nennen. |
-| Impressum auf dem Server veröffentlicht ✱ | 2 | Loi du 14 août 2000 (LU) · LCEN art. 1-1 (FR) | Veröffentlichen Sie eine Impressumsseite (Betreiber, Postanschrift, E-Mail oder Telefon, Hoster) und tragen Sie die Adresse als legalUrl ein. |
+| Datenschutzerklärung auf dem Server veröffentlicht ✱ | 3 | GDPR Art. 12–14 · UK GDPR · the national data protection law of the server’s country (docs/countries.md) | Veröffentlichen Sie die Datenschutzerklärung der Schule als Seite auf diesem Server und tragen Sie die Adresse als privacyUrl ein. Sie sollte Verantwortlichen, Rechtsgrundlage, Speicherdauer, Rechte und die CNPD nennen. |
+| Impressum auf dem Server veröffentlicht ✱ | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Veröffentlichen Sie eine Impressumsseite (Betreiber, Postanschrift, E-Mail oder Telefon, Hoster) und tragen Sie die Adresse als legalUrl ein. |
 | Keine Inhalte von Dritten (Schriften, CDNs) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Hosten Sie Schriften und Bibliotheken selbst; jede externe Anfrage gibt die IP-Adresse weiter. |
 | Keine Tracker oder Werbeskripte | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Entfernen Sie Analyse- und Werbeskripte oder laden Sie sie erst nach Einwilligung. |
 | Seiten geben ihre Sprache an (WCAG 3.1.1) | 1 | WCAG 2.2 SC 3.1.1 | Setzen Sie <html lang="…"> auf jeder Seite. |
