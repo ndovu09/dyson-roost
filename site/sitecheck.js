@@ -11,6 +11,7 @@
 // - The code part comes from the project's own Dyson-Roost result.
 // - The public sees the level only. The details are for whoever holds the server's key.
 
+import { countryOf, needsLegalNotice, COUNTRIES } from './countries.js';
 import { CHECKS, TIERS, VERSION, CRITERIA_VERSION, VALID_DAYS, checkSite, netChecks, scoreResults, decide, parseRepo, repoKey, isExpired, parseVersion, compareVersions } from './engine.js';
 
 export const CONSENT_PATH = '/.well-known/dyson-roost.json';
@@ -55,6 +56,7 @@ export async function readConsent(f, host) {
     const v = sameSite(host, j[k]);
     if (v) doc[k] = v;
   }
+  doc.country = countryOf(j); // 0.4.0: "country": "GM" – Luxembourg when none is given
   if (typeof j.contact === 'string' && /^(mailto:[^\s<>"]{3,200}|https:\/\/[^\s<>"]{3,300})$/.test(j.contact)) doc.contact = j.contact;
   return { status: 'ok', doc };
 }
@@ -104,6 +106,8 @@ export async function collectInstall(host, opt = {}) {
 
 // ---------------------------------------------------------------- checks
 const P = d => ({ status: 'pass', detail: d || '' }), F = d => ({ status: 'fail', detail: d || '' }), H = d => ({ status: 'partial', detail: d || '' }), U = d => ({ status: 'unknown', detail: d || '' });
+const NA = d => ({ status: 'na', detail: d || '' });
+const country = f => (f.consent && f.consent.doc && f.consent.doc.country) || 'LU';
 const plain = t => String(t || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
 const reuse = (id, cat, weight, extra = {}) => ({ ...CHECKS.find(c => c.id === id), cat, weight, ...extra });
 
@@ -125,15 +129,19 @@ export const SITE_CHECKS = [
         /legal basis|lawful basis|art(icle|\.)?\s*6|base (l[ée]gale|juridique)|Rechtsgrundlage/i,
         /retention|kept for|deleted after|dur[ée]e de conservation|conserv[ée]|Speicherdauer|aufbewahr|gel[öo]scht/i,
         /right (of|to) access|erasure|rectification|droit d.acc[eè]s|effacement|Auskunft|L[öo]schung/i,
-        /CNPD|CNIL|supervisory authority|autorit[ée] de contr[ôo]le|Aufsichtsbeh[öo]rde/i].filter(re => re.test(t)).length;
+        // 0.4.0: the authority of the server's country, or the right to complain in general words
+        { test: (x) => (COUNTRIES[country(f)].authority || /$^/).test(x) || /supervisory authority|data protection authority|autorit[ée] de contr[ôo]le|Aufsichtsbeh[öo]rde/i.test(x) }].filter(re => re.test(t)).length;
       return n >= 4 ? P(n + '/5') : n >= 2 ? H(n + '/5') : F(n + '/5');
   } },
   { id: 'siteLegal', cat: 'slegal', weight: 2, must: true, run: f => {
       const pg = f.pages.legalUrl;
+      // 0.4.0: required where the law asks for one (LU, FR, DE, GB); elsewhere it only counts when the server gives one
+      if (!needsLegalNotice([country(f)]) && !(f.consent.doc && f.consent.doc.legalUrl)) return NA(country(f));
       if (!f.consent.doc || !f.consent.doc.legalUrl) return F('no address');
       if (!pg || !pg.text) return F(pg && pg.status ? 'HTTP ' + pg.status : 'unreachable');
       const t = plain(pg.text);
-      const address = /\b(L-?\s?\d{4}|F-?\s?\d{5}|D-?\s?\d{5}|\d{4,5})\s+\p{L}/u.test(t);
+      const address = /\b(L-?\s?\d{4}|F-?\s?\d{5}|D-?\s?\d{5}|\d{4,5})\s+\p{L}/u.test(t)
+        || /\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b/.test(t) || /\bP\.?\s?O\.?\s?Box\s+\d+/i.test(t); // 0.4.0: UK postcodes, P.O. boxes (The Gambia)
       const reach = /@|\+?\d[\d\s().-]{7,}\d|t[ée]l[ée]phone|Telefon/i.test(t);
       const host = /host|h[ée]berg|Hosting|Hoster/i.test(t);
       const n = [address, reach, host].filter(Boolean).length;
@@ -172,7 +180,7 @@ export function evaluateSite(facts) {
     kind: 'site', tool: 'dyson-roost', version: VERSION, criteria: CRITERIA_VERSION,
     host: facts.host, url: `https://${facts.host}/`, project: doc.project || null,
     installed: doc.version || null, latest: facts.project && facts.project.latestRelease ? facts.project.latestRelease.tag : null,
-    listed: !!doc.listed, contact: doc.contact || null,
+    listed: !!doc.listed, contact: doc.contact || null, country: doc.country || 'LU', // 0.4.0
     checkedAt: facts.checkedAt, expires: new Date(now.getTime() + VALID_DAYS * DAY).toISOString(),
     tier: d.tier, reason: d.reason, mustFailed: d.mustFailed || [],
     score: sc.score, floor: sc.floor, provisional: sc.provisional,

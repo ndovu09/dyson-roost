@@ -12,7 +12,7 @@ Fënnef Stufen: um Wee zur Konformitéit, dann Bronze (Wäert 60, all Beräich o
 
 Eemol derbäigesat, bleift e Projet op Dyson-Roost. E gëtt op d’mannst eemol d’Woch nei iwwerpréift, an no all Push, wann de Projet de Webhook ariicht. De Badge an engem README oder op enger Websäit gëtt live gezeechent: E klëmmt oder fält, soubal d’Resultat ännert, a leeft 35 Deeg no der leschter gelongener Iwwerpréiwung of.
 
-E Projet kann eng Datei roost.json derbäisetzen, fir unzeginn, wat een net vu bausse gesäit, zum Beispill {"personalData": false} fir eng Bibliothéik ouni perséinlech Donnéeën, oder d’Adress vu senger Websäit.
+E Projet kann eng Datei roost.json derbäisetzen, fir unzeginn, wat een net vu bausse gesäit, zum Beispill {"personalData": false} fir eng Bibliothéik ouni perséinlech Donnéeën, d’Adress vu senger Websäit, oder d’Länner, wou e benotzt gëtt: {"countries": ["LU", "GM"]} (LU, FR, DE, GB, GM; ouni Angab Lëtzebuerg).
 
 ## Schwell: Alter an Aktivitéit
 
@@ -79,7 +79,7 @@ E Projet kann eng Datei roost.json derbäisetzen, fir unzeginn, wat een net vu b
 | Nennt d’Rechtsgrondlag | 1 | GDPR Art. 6, 13(1)(c) | Gitt fir all Notzung vun Donnéeën d’Grondlag no Artikel 6 un. |
 | Seet, wéi laang Donnéeë gehale ginn | 1 | GDPR Art. 13(2)(a) | Gitt eng Späicherdauer un oder d’Regel dofir. |
 | Erkläert d’Rechter vun de Leit | 1 | GDPR Art. 15–21 | Nennt Auskunft, Berichtegung, Läschung, Aschränkung, Widdersproch an Iwwerdroung. |
-| Nennt d’Recht op eng Reklamatioun | 1 | GDPR Art. 13(2)(d), 77 | Nennt d’Opsiichtsautoritéit (zu Lëtzebuerg: d’CNPD). |
+| Nennt d’Recht op eng Reklamatioun | 1 | GDPR Art. 13(2)(d), 77 | Sot, datt een sech bei enger Dateschutzautoritéit bekloe kann (zu Lëtzebuerg d’CNPD, a Frankräich d’CNIL, a Groussbritannien den ICO). |
 | Seet, wou d’Donnéeë gehost oder iwwermëttelt ginn | 1 | GDPR Art. 13(1)(f), Chapter V | Nennt d’Hosting-Land an all Iwwermëttlung baussent der EU oder dem EWR, mat der Garantie. |
 | Keng Tracker oder Reklammeskripter | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Läscht Analyse- a Reklammeskripter, oder lued se eréischt no der Zoustëmmung. |
 | Keng Inhalter vun Drëtten (Schrëften, CDNen) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Host Schrëften a Bibliothéike selwer; all extern Ufro gëtt d’IP-Adress weider. |
@@ -95,14 +95,14 @@ E Projet kann eng Datei roost.json derbäisetzen, fir unzeginn, wat een net vu b
 | Erklärung zur Accessibilitéit | 2 | Directive (EU) 2019/882 (EAA) · Directive (EU) 2016/2102 · EN 301 549 | Setzt eng Erklärung zur Accessibilitéit derbäi (Stand WCAG 2.2 AA / EN 301 549, bekannt Lücken, Kontakt). |
 | Hiweiser zu Drëttkomponenten | 1 | EUPL-1.2 Art. 5 · licence attribution terms | Lëscht de Code vun Drëtten an seng Lizenzen am NOTICE oder an LICENSES/ op. |
 
-## Lëtzebuerger Recht (Gewiicht vum Beräich 0.75)
+## Nationaalt Recht (Gewiicht vum Beräich 0.75)
 
 | Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
 |---|---|---|---|
-| Impressum (mentions légales) | 2 | Loi du 14 août 2000 relative au commerce électronique | Publizéiert, wien de Service bedreift: Numm, Adress, E-Mail an, fir eng Firma, d’RCS-Nummer. |
-| Nennt d’CNPD | 1 | Loi du 1er août 2018 (CNPD) | Nennt d’Commission nationale pour la protection des données als Reklamatiounsstell. |
-| Op Franséisch an Däitsch disponibel | 2 | Loi du 24 février 1984 sur le régime des langues | Iwwersetzt d’Interface oder d’Guiden op Franséisch an Däitsch. |
-| Op Lëtzebuergesch disponibel | 1 | Loi du 24 février 1984 sur le régime des langues | Setzt Lëtzebuergesch (lb) derbäi a loosst et vun engem Mammesproochler nokucken. |
+| Impressum (mentions légales) | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Publizéiert, wien de Service bedreift: Numm, Adress, E-Mail an, fir eng Firma, d’Registernummer. Obligatoresch zu Lëtzebuerg, a Frankräich, an Däitschland an a Groussbritannien. |
+| Nennt d’Dateschutzautoritéit vun all Land | 1 | LU loi du 1er août 2018 · FR loi Informatique et Libertés · DE BDSG · UK DPA 2018 · GM Personal Data Protection and Privacy Act | Nennt fir all Land am roost.json d’Reklamatiounsstell: CNPD (Lëtzebuerg), CNIL (Frankräich), BfDI oder d’Autoritéit vum Land (Däitschland), ICO (Groussbritannien), Information Commission (Gambia). |
+| An de Sprooche vu senge Länner disponibel | 2 | LU loi du 24 février 1984 · FR loi du 4 août 1994 (loi Toubon) | Iwwersetzt d’Interface oder d’Guiden an d’Sprooche vun de Länner am roost.json (Lëtzebuerg: Franséisch an Däitsch; Frankräich: Franséisch; Däitschland: Däitsch). |
+| Och an der Nationalsprooch (Lëtzebuergesch) | 1 | LU loi du 24 février 1984 sur le régime des langues | Setzt Lëtzebuergesch (lb) derbäi a loosst et vun engem Mammesproochler nokucken. |
 
 ## Kloer Dokumentatioun (Gewiicht vum Beräich 1)
 
@@ -187,8 +187,8 @@ Jiddereen kann d’Stuf vun engem Server gesinn. D’Detailer an de Verbesserung
 
 | Iwwerpréiwung | Gewiicht | Quell | Esou behiewt een et |
 |---|---|---|---|
-| Dateschutzerklärung um Server publizéiert ✱ | 3 | GDPR Art. 12–14 · Loi du 1er août 2018 | Publizéiert d’Dateschutzerklärung vun der Schoul als Säit op dësem Server a gitt hir Adress als privacyUrl un. Si soll de Verantwortlechen, d’Rechtsgrondlag, d’Späicherdauer, d’Rechter an d’CNPD nennen. |
-| Impressum um Server publizéiert ✱ | 2 | Loi du 14 août 2000 (LU) · LCEN art. 1-1 (FR) | Publizéiert eng Impressumssäit (wien de Server bedreift, Postadress, E-Mail oder Telefon, Hoster) a gitt hir Adress als legalUrl un. |
+| Dateschutzerklärung um Server publizéiert ✱ | 3 | GDPR Art. 12–14 · UK GDPR · the national data protection law of the server’s country (docs/countries.md) | Publizéiert d’Dateschutzerklärung vun der Schoul als Säit op dësem Server a gitt hir Adress als privacyUrl un. Si soll de Verantwortlechen, d’Rechtsgrondlag, d’Späicherdauer, d’Rechter an d’CNPD nennen. |
+| Impressum um Server publizéiert ✱ | 2 | LU loi du 14 août 2000 · FR LCEN · DE DDG § 5 · UK E-Commerce Regulations 2002, reg. 6 (docs/countries.md) | Publizéiert eng Impressumssäit (wien de Server bedreift, Postadress, E-Mail oder Telefon, Hoster) a gitt hir Adress als legalUrl un. |
 | Keng Inhalter vun Drëtten (Schrëften, CDNen) | 2 | GDPR Art. 5(1)(c), 44 · LG München I, 3 O 17493/20 | Host Schrëften a Bibliothéike selwer; all extern Ufro gëtt d’IP-Adress weider. |
 | Keng Tracker oder Reklammeskripter | 2 | ePrivacy Directive Art. 5(3) · Loi du 30 mai 2005 | Läscht Analyse- a Reklammeskripter, oder lued se eréischt no der Zoustëmmung. |
 | Säite ginn hir Sprooch un (WCAG 3.1.1) | 1 | WCAG 2.2 SC 3.1.1 | Setzt <html lang="…"> op all Säit. |

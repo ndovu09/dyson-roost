@@ -4,7 +4,7 @@
 
 [English](README.md) · **Français** · [Deutsch](README.de.md) · [Lëtzebuergesch](README.lb.md)
 
-Dyson-Roost vérifie un projet open source sur Codeberg ou GitHub et attribue un badge sur cinq niveaux. Il examine onze domaines : mises à jour régulières, sécurité du site web, sécurité du code et des dépendances, sécurité de l’information, RGPD, droit de l’UE, droit luxembourgeois, documentation claire, autres normes, tests indépendants et norme des biens publics numériques.
+Dyson-Roost vérifie un projet open source sur Codeberg ou GitHub et attribue un badge sur cinq niveaux. Il examine onze domaines : mises à jour régulières, sécurité du site web, sécurité du code et des dépendances, sécurité de l’information, RGPD, droit de l’UE, droit national des pays où il est utilisé (Luxembourg, France, Allemagne, Royaume-Uni, Gambie ; voir docs/countries.md), documentation claire, autres normes, tests indépendants et norme des biens publics numériques.
 
 Un projet doit d’abord avoir au moins 90 jours et avoir été actif pendant au moins 4 des 13 dernières semaines. Certaines vérifications sont obligatoires pour tout badge. La liste complète se trouve dans [docs/criteria.fr.md](docs/criteria.fr.md).
 

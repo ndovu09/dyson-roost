@@ -3,5 +3,6 @@
   "userInterface": true,
   "mirror": "https://github.com/ndovu09/dyson-roost",
   "sdgs": [4, 16],
-  "dpg": true
+  "dpg": true,
+  "countries": ["LU", "FR", "DE", "GB", "GM"]
 }

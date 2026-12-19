@@ -2,6 +2,17 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 # Changelog
 
+## 0.4.0 – 19 December 2026
+
+Criteria version 1.2 (adds country profiles; a project or server that says nothing is checked against Luxembourg, as before).
+
+- **Country profiles** (`docs/countries.md`): Luxembourg, France, Germany, the United Kingdom, The Gambia and "another country". A project lists them in `roost.json` (`"countries": ["LU", "GM"]`), a school's server in its consent file (`"country": "GM"`).
+- The area **"Luxembourg law" becomes "National law"**: `legalNotice` (only where a country requires one), `natAuthority` (each country's data protection authority: CNPD, CNIL, BfDI or the *Land* authority, ICO, the Gambian Information Commission; replaces `cnpd`), `langNational` (the countries' languages besides English; replaces `langFrDe`), `langExtra` (Luxembourgish for Luxembourg; replaces `langLb`). Stored reports from before 0.4.0 still show with their old names.
+- GDPR check "right to complain": the CNIL, ICO and Information Commission count too.
+- School servers: the privacy notice should name the authority of the server's country; a legal notice is not required in The Gambia or "another country" (checked if given); UK postcodes and P.O. boxes count as an address.
+- The report and the result page show which countries' rules were used.
+- 48 tests.
+
 ## 0.3.0 – 18 December 2026
 
 Criteria version 1.1 (adds the school-server checks; project results are unchanged).
