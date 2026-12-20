@@ -120,3 +120,14 @@ test('adding is rate-limited per visitor', async () => {
   assert.equal(last.status, 429);
   await roost.idle();
 });
+
+test('pages and scripts are revalidated, so an update reaches browsers at once', async () => {
+  for (const p of ['/', '/app.js', '/engine.js']) {
+    const r = await api(p);
+    assert.equal(r.status, 200, p);
+    assert.equal(r.headers.get('cache-control'), 'no-cache', p);
+    const etag = r.headers.get('etag');
+    assert.match(etag, /^"[0-9a-f]{20}"$/, p);
+    assert.equal((await api(p, { headers: { 'If-None-Match': etag } })).status, 304, p);
+  }
+});
