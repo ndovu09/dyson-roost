@@ -199,6 +199,13 @@ export function createRoost(opt = {}) {
     res.writeHead(status, { ...SEC, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': buf.length, ...headers });
     res.end(res.req.method === 'HEAD' ? undefined : buf);
   }
+  // Pages and their scripts: browsers may keep a copy but must ask each time whether it is still current
+  // (a cheap 304 when nothing changed), so after an update nobody gets the new page with old scripts.
+  function sendFile(req, res, data, headers) {
+    const etag = '"' + createHash('sha256').update(data).digest('hex').slice(0, 20) + '"';
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag, 'Cache-Control': 'no-cache' }); return res.end(); }
+    return send(res, 200, data, { ...headers, 'Cache-Control': 'no-cache', ETag: etag });
+  }
   async function body(req) {
     let n = 0; const parts = [];
     for await (const c of req) { n += c.length; if (n > 4096) throw new Error('too-big'); parts.push(c); }
@@ -378,7 +385,7 @@ export function createRoost(opt = {}) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
       if (path === '/' || path === '/index.html' || /^\/[rs]\//.test(path)) {
         const pg = await indexPage();
-        return send(res, 200, pg.html, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', 'Content-Security-Policy': pg.csp });
+        return sendFile(req, res, pg.html, { 'Content-Type': MIME['.html'], 'Content-Security-Policy': pg.csp });
       }
       const file = resolve(cfg.siteDir, '.' + path);
       if (!file.startsWith(cfg.siteDir + sep) || /(^|[\\/])\.(?!well-known)/.test(path.slice(1)) || /\.htaccess$/.test(file)) return send(res, 404, { error: 'not-found' });
@@ -386,7 +393,7 @@ export function createRoost(opt = {}) {
       if (!MIME[ext]) return send(res, 404, { error: 'not-found' });
       const data = await readFile(file).catch(() => null);
       if (!data) return send(res, 404, { error: 'not-found' });
-      return send(res, 200, data, { 'Content-Type': MIME[ext], 'Cache-Control': ext === '.json' ? 'no-cache' : 'public, max-age=3600', 'Content-Security-Policy': "default-src 'none'" });
+      return sendFile(req, res, data, { 'Content-Type': MIME[ext], 'Content-Security-Policy': "default-src 'none'" });
     } catch (e) {
       console.error('dyson-roost: request failed:', e.message);
       if (!res.headersSent) send(res, e.message === 'too-big' ? 413 : 500, { error: 'server' });

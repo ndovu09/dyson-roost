@@ -3,6 +3,11 @@
 # Changelog
 
 
+
+## 0.4.2 – 20 December 2026
+
+- The page and its scripts are sent with `Cache-Control: no-cache` and an ETag. Browsers keep a copy but check it each time (a short "not modified" answer when nothing changed), so after an update nobody gets the new page with last hour's scripts. Before, scripts could be kept for an hour.
+
 ## 0.4.1 – 20 December 2026
 
 - Public server pages no longer show the empty "Overall score / Lowest area / Badge" headings and the empty "Check it yourself" heading. Elements marked hidden were being shown by a layout rule; hidden now always wins. (On a server's public page the score is meant to stay private: it appears only through the school's private link.)

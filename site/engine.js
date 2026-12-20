@@ -7,7 +7,7 @@
 
 import { countriesOf, needsLegalNotice, authoritiesNamed, nationalLangs, extraLangs, anyEU } from './countries.js';
 
-export const VERSION = '0.4.1';
+export const VERSION = '0.4.2';
 export const CRITERIA_VERSION = '1.2';  // bump when checks or weights change
 export const MIN_AGE_DAYS = 90;      // the repository must be at least this old
 export const VALID_DAYS = 35;        // a badge expires this long after its check

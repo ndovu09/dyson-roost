@@ -1,6 +1,6 @@
 {
   "name": "dyson-roost",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Checks Codeberg and GitHub projects for security, GDPR, EU and Luxembourg law, upkeep and documentation, and awards a badge.",
   "license": "EUPL-1.2",
   "type": "module",
