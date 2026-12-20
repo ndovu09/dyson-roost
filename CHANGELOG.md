@@ -2,6 +2,12 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 # Changelog
 
+
+## 0.4.1 – 20 December 2026
+
+- Public server pages no longer show the empty "Overall score / Lowest area / Badge" headings and the empty "Check it yourself" heading. Elements marked hidden were being shown by a layout rule; hidden now always wins. (On a server's public page the score is meant to stay private: it appears only through the school's private link.)
+- After "Check again now", the "Checking now" message goes away when the check has finished, on project and server pages.
+
 ## 0.4.0 – 19 December 2026
 
 Criteria version 1.2 (adds country profiles; a project or server that says nothing is checked against Luxembourg, as before).

@@ -105,6 +105,7 @@ import { SITE_CHECKS, SITE_CATEGORIES, parseHost, CONSENT_PATH } from './siteche
           + ((x.status === 'fail' || x.status === 'partial') ? `<span class="fix">${esc(ctext(x.id)[1])}</span>` : '') + '</span></li>').join('') + '</ul></details>';
     }).join('');
 
+    $('linksHead').hidden = !(r.links || []).length;
     $('links').innerHTML = (r.links || []).map(l => `<a href="${esc(l.url)}" rel="noopener">${esc(LINK_NAMES[l.id] || l.id)} ↗</a>`).join('');
 
     const h = view.history || [];
@@ -222,6 +223,7 @@ import { SITE_CHECKS, SITE_CATEGORIES, parseHost, CONSENT_PATH } from './siteche
     $('result').hidden = false; $('embed').hidden = !pub;
     document.querySelector('#result .figs').hidden = true;
     for (const id of ['figScore', 'figFloor', 'figTier', 'bars', 'cats', 'links', 'levels', 'plan', 'notes']) $(id).textContent = '';
+    $('linksHead').hidden = true;
     $('histBox').hidden = true;
     const host = view.siteHost;
     const tier = pub ? pub.tier : 'unlisted';
@@ -256,7 +258,8 @@ import { SITE_CHECKS, SITE_CATEGORIES, parseHost, CONSENT_PATH } from './siteche
     renderSitePublic(body.public, body.site, note);
     schedulePoll(body.site.checking, () => loadSite(host));
   }
-  function schedulePoll(on, fn) { clearTimeout(poll); if (on) poll = setTimeout(fn, 4000); }
+  // Polls while a check runs; when it has finished, the "Checking now" message goes away.
+  function schedulePoll(on, fn) { clearTimeout(poll); if (on) poll = setTimeout(fn, 4000); else if ($('msg').textContent === t().queued) $('msg').textContent = ''; }
   async function goSite(host, push) {
     if (push) try { history.pushState(null, '', `s/${host}`); } catch { /* sandboxed */ }
     await loadSite(host);
@@ -311,8 +314,7 @@ import { SITE_CHECKS, SITE_CATEGORIES, parseHost, CONSENT_PATH } from './siteche
     if (status === 404) { view = { key, report: null }; render(); return; }
     view = { key, report: body.report, project: body.project, history: body.history };
     render();
-    clearTimeout(poll);
-    if (body.project.checking) poll = setTimeout(() => loadProject(key), 4000);
+    schedulePoll(body.project.checking, () => loadProject(key));
   }
   async function go(key, push) {
     if (push) try { history.pushState(null, '', `r/${key}`); } catch { /* sandboxed */ }
